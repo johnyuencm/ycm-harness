@@ -20,6 +20,12 @@ npm test
 
 Node.js **>= 20** is required.
 
+### Run the tests
+
+- `npm test` builds `dist/` first: its `pretest` script runs `npm run build`, which deletes `dist/` and compiles it again.
+- Run only one `npm test` at a time in one checkout. A second run deletes `dist/` while the first run reads it. Use one worktree for each parallel run.
+- To run one test file alone, run `npm run build` first. Example: `npm run build && node --test --import tsx/esm tests/doctor.test.ts`.
+
 Tests that exist only in the public repo live under `tests/public-only/`.
 The private→public promote never copies, updates, prunes, or deletes that
 directory. `npm test` and `npm run smoke` run the folder when it exists.
