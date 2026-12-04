@@ -205,14 +205,7 @@ test("source and installed canary processes return equivalent canonical output a
     const sourceProject = await activeProject("ch-p6d-source-");
     const installedProject = await activeProject("ch-p6d-installed-");
     try {
-      // Use tsc only — `npm run build` runs clean-dist and races parallel suite files off dist/.
-      const tsc = path.join(repoRoot, "node_modules", "typescript", "bin", "tsc");
-      const build = spawnSync(process.execPath, [tsc, "-p", "tsconfig.json"], {
-        cwd: repoRoot,
-        encoding: "utf8",
-        env: process.env,
-      });
-      assert.equal(build.status, 0, build.stderr || build.stdout);
+      // dist/ comes from the pretest build. Do not rebuild here: parallel suite files read dist/.
 
       process.env.CODEX_CLI_PATH = path.join(sourceProject, "codex-shim");
       process.env.OPENCODE_CLI_PATH = path.join(sourceProject, "opencode-shim");
