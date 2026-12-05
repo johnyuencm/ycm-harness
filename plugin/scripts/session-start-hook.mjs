@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Session-start adapter for Cursor, Claude Code, and Codex.
+// Session-start adapter for Cursor, Claude Code, Codex, and Antigravity.
 // The core CLI owns state; this adapter normalizes the host envelope.
 
 import { spawn, spawnSync } from "node:child_process";
@@ -83,17 +83,26 @@ function tryHarness(cwd, stdin) {
   };
 }
 
-function isCursorSessionStart() {
+function isAntigravitySessionStart(hookInput) {
+  if (!hookInput || typeof hookInput !== "object" || Array.isArray(hookInput)) return false;
+  return (
+    hookInput.hookEventName === "SessionStart" &&
+    (typeof hookInput.conversationId === "string" || Array.isArray(hookInput.workspacePaths))
+  );
+}
+
+function isCursorSessionStart(hookInput) {
+  if (isAntigravitySessionStart(hookInput)) return false;
   if (process.env.CLAUDE_PLUGIN_ROOT || process.env.CLAUDE_ENV_FILE) return false;
   const pluginRoot = process.env.PLUGIN_ROOT;
-  if (typeof pluginRoot === "string" && /(?:^|[\\/])\.codex[\\/]/i.test(pluginRoot)) {
+  if (typeof pluginRoot === "string" && /(?:^|[\\/])\.(?:codex|gemini)[\\/]/i.test(pluginRoot)) {
     return false;
   }
   return true;
 }
 
-function refreshCursorGithubPlugin(cwd) {
-  if (!isCursorSessionStart()) return;
+function refreshCursorGithubPlugin(cwd, hookInput) {
+  if (!isCursorSessionStart(hookInput)) return;
   if (
     process.env.NODE_TEST_CONTEXT &&
     process.env.YCM_HARNESS_GITHUB_PLUGIN !== "1"
@@ -130,6 +139,18 @@ function usesNativeSessionStartEnvelope(hookInput) {
 }
 
 function emitOutput(context, hookInput) {
+  if (isAntigravitySessionStart(hookInput)) {
+    if (!context) {
+      process.stdout.write("{}\n");
+      return;
+    }
+    process.stdout.write(
+      JSON.stringify({
+        injectSteps: [{ systemMessage: { systemMessage: context } }],
+      }) + "\n",
+    );
+    return;
+  }
   if (usesNativeSessionStartEnvelope(hookInput)) {
     const hookSpecificOutput = { hookEventName: "SessionStart" };
     if (context) hookSpecificOutput.additionalContext = context;
@@ -143,16 +164,37 @@ function emitOutput(context, hookInput) {
   process.stdout.write(JSON.stringify({ additional_context: context }) + "\n");
 }
 
+function resolveWorkspaceCwd(hookInput) {
+  if (!isAntigravitySessionStart(hookInput)) return process.cwd();
+  if (typeof hookInput.cwd === "string" && hookInput.cwd.trim()) return hookInput.cwd;
+  if (Array.isArray(hookInput.workspacePaths) && typeof hookInput.workspacePaths[0] === "string") {
+    return hookInput.workspacePaths[0];
+  }
+  return process.cwd();
+}
+
+function normalizeCliStdin(rawStdin, hookInput, workspaceCwd) {
+  if (!hookInput) return "";
+  if (!isAntigravitySessionStart(hookInput)) return rawStdin;
+  return JSON.stringify({
+    hook_event_name: "SessionStart",
+    source: "startup",
+    session_id: String(hookInput.conversationId ?? "antigravity"),
+    cwd: workspaceCwd,
+  });
+}
+
 let hookInput = null;
 try {
   const read = readStdin();
   hookInput = parseHookInput(read.stdin);
+  const workspaceCwd = resolveWorkspaceCwd(hookInput);
   try {
-    refreshCursorGithubPlugin(process.cwd());
+    refreshCursorGithubPlugin(workspaceCwd, hookInput);
   } catch {
     // GitHub plugin refresh is fail-open.
   }
-  const harness = tryHarness(process.cwd(), hookInput ? read.stdin : "");
+  const harness = tryHarness(workspaceCwd, normalizeCliStdin(read.stdin, hookInput, workspaceCwd));
   // absent CLI in source / unbuilt tree → silent; broken install or failed CLI → warn.
   const context =
     harness.kind === "absent"

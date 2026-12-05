@@ -668,3 +668,191 @@ process.stdout.write(JSON.stringify({ decision: "block", reason: "Finish ticket 
     await fs.rm(root, { recursive: true, force: true });
   }
 });
+
+const steScript = path.join(repoRoot, "plugin", "scripts", "ste-reminder-hook.mjs");
+const agyHooksPath = path.join(repoRoot, "plugin", "hooks", "hooks-antigravity.json");
+
+const agyUser = (text: string) => ({
+  step_index: 0,
+  source: "USER_EXPLICIT",
+  type: "USER_INPUT",
+  status: "DONE",
+  content: text,
+});
+const agyTool = (name: string, args: Record<string, unknown> = {}) => ({
+  step_index: 1,
+  source: "MODEL",
+  type: "PLANNER_RESPONSE",
+  status: "DONE",
+  tool_calls: [{ name, args }],
+});
+const agyStop = (transcriptPath: string, extra: Record<string, unknown> = {}) => ({
+  hookEventName: "Stop",
+  conversationId: "agy-conv-1",
+  workspacePaths: [os.tmpdir()],
+  cwd: os.tmpdir(),
+  transcriptPath,
+  executionNum: 1,
+  terminationReason: "NO_TOOL_CALL",
+  fullyIdle: true,
+  continuationActive: false,
+  ...extra,
+});
+
+test("hooks-antigravity.json matches Antigravity flat hook schema", async () => {
+  const raw = JSON.parse(await fs.readFile(agyHooksPath, "utf8")) as Record<
+    string,
+    Record<string, Array<{ type?: string; command: string; timeout?: number }>>
+  >;
+  const hook = raw["ycm-harness"];
+  assert.ok(hook && typeof hook === "object");
+  assert.equal(hook.SessionStart?.[0]?.type, "command");
+  assert.equal(hook.SessionStart?.[0]?.command, "node ./scripts/session-start-hook.mjs");
+  assert.equal(hook.SessionStart?.[0]?.timeout, 5);
+  assert.equal(hook.PreInvocation?.[0]?.type, "command");
+  assert.equal(hook.PreInvocation?.[0]?.command, "node ./scripts/ste-reminder-hook.mjs");
+  assert.equal(hook.PreInvocation?.[0]?.timeout, 5);
+  assert.equal(hook.Stop?.[0]?.type, "command");
+  assert.equal(hook.Stop?.[0]?.command, "node ./scripts/stop-hook.mjs");
+});
+
+test("Antigravity SessionStart emits injectSteps and forwards workspace cwd", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "ch-agy-session-"));
+  try {
+    const cli = path.join(root, "fake-cli.mjs");
+    const seen = path.join(root, "seen.json");
+    await fs.writeFile(
+      cli,
+      `import { readFileSync, writeFileSync } from "node:fs";
+writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ cwd: process.cwd(), stdin: JSON.parse(readFileSync(0, "utf8")) }));
+process.stdout.write(JSON.stringify({ additional_context: "Resume goal G-1" }));`,
+      "utf8",
+    );
+    const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "ch-agy-ws-"));
+    try {
+      const res = runHook(
+        JSON.stringify({
+          hookEventName: "SessionStart",
+          conversationId: "agy-conv-1",
+          workspacePaths: [workspace],
+          cwd: workspace,
+        }),
+        root,
+        { ...process.env, YCM_HARNESS_CLI: cli },
+      );
+      assert.equal(res.status, 0, res.stderr);
+      assert.deepEqual(JSON.parse(res.stdout), {
+        injectSteps: [{ systemMessage: { systemMessage: "Resume goal G-1" } }],
+      });
+      const forwarded = JSON.parse(await fs.readFile(seen, "utf8")) as {
+        cwd: string;
+        stdin: Record<string, unknown>;
+      };
+      assert.equal(forwarded.cwd, workspace);
+      assert.equal(forwarded.stdin.hook_event_name, "SessionStart");
+      assert.equal(forwarded.stdin.session_id, "agy-conv-1");
+      assert.equal(forwarded.stdin.cwd, workspace);
+    } finally {
+      await fs.rm(workspace, { recursive: true, force: true });
+    }
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("STE reminder emits plain text for Claude/Codex and injectSteps once per turn for Antigravity", () => {
+  const plain = spawnSync(process.execPath, [steScript], {
+    encoding: "utf8",
+    input: "",
+  });
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.match(plain.stdout, /^ASD-STE100 ACTIVE/);
+
+  const first = spawnSync(process.execPath, [steScript], {
+    encoding: "utf8",
+    input: JSON.stringify({
+      hookEventName: "PreInvocation",
+      conversationId: "agy-conv-1",
+      invocationNum: 1,
+      initialNumSteps: 2,
+    }),
+  });
+  assert.equal(first.status, 0, first.stderr);
+  const firstJson = JSON.parse(first.stdout) as {
+    injectSteps?: Array<{ systemMessage?: { systemMessage?: string } }>;
+  };
+  assert.match(firstJson.injectSteps?.[0]?.systemMessage?.systemMessage ?? "", /^ASD-STE100 ACTIVE/);
+
+  const second = spawnSync(process.execPath, [steScript], {
+    encoding: "utf8",
+    input: JSON.stringify({
+      hookEventName: "PreInvocation",
+      conversationId: "agy-conv-1",
+      invocationNum: 2,
+      initialNumSteps: 5,
+    }),
+  });
+  assert.equal(second.status, 0, second.stderr);
+  assert.deepEqual(JSON.parse(second.stdout), {});
+});
+
+test("Stop speaks Antigravity: continue once on durable changes, respects continuationActive and terminationReason", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "ch-agy-stop-"));
+  try {
+    const runAgyStop = async (
+      turn: Array<Record<string, unknown>>,
+      extra: Record<string, unknown> = {},
+      env: NodeJS.ProcessEnv = process.env,
+    ) => {
+      const transcript = path.join(root, "transcript.jsonl");
+      await fs.writeFile(transcript, turn.map((e) => JSON.stringify(e)).join("\n"), "utf8");
+      const stop = spawnSync(process.execPath, [stopScript], {
+        cwd: root,
+        encoding: "utf8",
+        env,
+        input: JSON.stringify(agyStop(transcript, extra)),
+      });
+      assert.equal(stop.status, 0, stop.stderr);
+      return JSON.parse(stop.stdout) as Record<string, unknown>;
+    };
+
+    const edited = await runAgyStop([agyUser("fix it"), agyTool("edit_file", { Path: "a.ts" })]);
+    assert.equal(edited.decision, "continue");
+    assert.match(String(edited.reason), /notes/i);
+
+    const committed = await runAgyStop([
+      agyUser("ship"),
+      agyTool("run_command", { CommandLine: '"git commit -m test"' }),
+    ]);
+    assert.equal(committed.decision, "continue");
+
+    assert.deepEqual(
+      await runAgyStop([agyUser("look"), agyTool("run_command", { CommandLine: '"git status"' })]),
+      {},
+    );
+    assert.deepEqual(
+      await runAgyStop([agyUser("fix"), agyTool("write_file"), agyUser("what changed?")]),
+      {},
+    );
+    assert.deepEqual(
+      await runAgyStop([agyUser("fix"), agyTool("edit_file")], { continuationActive: true }),
+      {},
+    );
+    assert.deepEqual(
+      await runAgyStop([agyUser("fix"), agyTool("edit_file")], { terminationReason: "USER_CANCELED" }),
+      {},
+    );
+
+    // CLI block translates to Antigravity decision: "continue".
+    const cli = path.join(root, "fake-cli.mjs");
+    await fs.writeFile(
+      cli,
+      'process.stdout.write(JSON.stringify({ decision: "block", reason: "Finish ticket T-2." }));',
+      "utf8",
+    );
+    const blocked = await runAgyStop([agyUser("look")], {}, { ...process.env, YCM_HARNESS_CLI: cli });
+    assert.deepEqual(blocked, { decision: "continue", reason: "Finish ticket T-2." });
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
