@@ -35,8 +35,8 @@ Write in ASD-STE100 Simplified Technical English, about 80% strict:
 
 ## 2. Diagram
 
-- Use a plain-text box-and-arrow diagram in a code block for chat or terminal output. Chat does not render Mermaid.
-- Use Mermaid in a fenced ```mermaid block only inside `.md` files.
+- Use a plain-text box-and-arrow diagram in a code block for chat or terminal output. Chat cannot render Mermaid.
+- Use Mermaid only inside HTML pages or `.md` files. In a `.md` file, use a fenced ```mermaid block.
 - Use inline SVG inside an HTML page when layout matters.
 - Show the real mechanism: real component names, real data flow, real order. Do not draw generic boxes.
 - Max about 12 nodes per diagram. Split bigger systems into several diagrams.

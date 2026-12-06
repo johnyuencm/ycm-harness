@@ -14,7 +14,6 @@ Thanks for helping improve ycm-harness.
 git clone https://github.com/johnyuencm/ycm-harness.git
 cd ycm-harness
 npm ci
-npm run build
 npm test
 ```
 
@@ -24,7 +23,13 @@ Node.js **>= 20** is required.
 
 - `npm test` builds `dist/` first: its `pretest` script runs `npm run build`, which deletes `dist/` and compiles it again.
 - Run only one `npm test` at a time in one checkout. A second run deletes `dist/` while the first run reads it. Use one worktree for each parallel run.
-- To run one test file alone, run `npm run build` first. Example: `npm run build && node --test --import tsx/esm tests/doctor.test.ts`.
+- To run one test file alone, run `npm run build` first. Then run the file. Use two commands, because Windows PowerShell 5.1 does not accept `&&`:
+  ```bash
+  npm run build
+  node --test --import tsx/esm tests/doctor.test.ts
+  ```
+- A single-file run uses the `dist/` that is on disk. Build again after each change in `src/`, or the run tests old code.
+- `tsconfig.json` sets `noEmitOnError`. A build with a type error leaves no `dist/`. A global `ycm-harness` from `npm link` then fails until a build passes.
 
 Tests that exist only in the public repo live under `tests/public-only/`.
 The private→public promote never copies, updates, prunes, or deletes that

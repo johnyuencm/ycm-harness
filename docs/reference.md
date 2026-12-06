@@ -380,7 +380,7 @@ Atomic writes use temp-file + rename. The events log is append-only. Do not edit
 
 ```bash
 npm test            # all unit + smoke tests
-npm run smoke       # CLI golden path only
+npm run smoke       # alias of npm test
 npm run typecheck
 ```
 
