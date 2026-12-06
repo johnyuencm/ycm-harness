@@ -48,7 +48,7 @@ Tiers are **harness-agnostic**. When dispatching, name **tier + concrete model/a
 
 | Harness     | How model + effort reach the worker                                                                                 |
 | ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| Cursor      | encoded in the slug (`-high` / `-xhigh` / `-max`)                                                                     |
+| Cursor      | encoded in the slug (`-medium` / `-high` / `-xhigh`). There is no `-max` suffix.                                    |
 | Codex       | passed with the dispatch                                                                                               |
 | Claude Code | **only** in an agent definition's frontmatter. Dispatch names a `subagent_type`; the Agent tool's `model` is a 4-value enum and it has no `effort` parameter at all. |
 
@@ -119,6 +119,6 @@ DOWNGRADE (this pays for the whole system): once an instance of a repeating prob
 
 1. Read the harness error (Cursor Task lists valid slugs; Claude `/model` and Agent errors; Codex unsupported-model messages).
 2. Choose the nearest **same-tier** ID from **that harness's** `11-INVENTORY-*.md` (never cross-paste Cursor ↔ Claude ↔ Codex IDs).
-3. Update that inventory file and its "verified" date, per `40-MAINTENANCE.md` (backup first). Log one line in `LESSONS.md`. Cursor slug changes: also update the harness `commander-dispatch.md` mirror.
+3. Update that inventory file and its verified date, per `40-MAINTENANCE.md` (backup first). Log one line in `~/.agents/system/LESSONS.md`. When `plugin/skills/ycm-harness-work/commander-dispatch.md` is present, update that Cursor mirror after the inventory. This public checkout does not ship that file.
 4. Never hardcode a guessed model name into any dispatch or file. If you can't verify a name, write "UNVERIFIED" next to it.
 5. For Claude `cex` sessions: if an alias resolves wrong, see the remaps note in `11-INVENTORY-claude.md`.
