@@ -33,6 +33,8 @@ Living behavior is [`reference.md`](reference.md) and [`lean-0.3.md`](lean-0.3.m
 - [`reviews/2026-12-05-merge-run-2100.md`](reviews/2026-12-05-merge-run-2100.md) — journal entry of that run
 - [`reviews/review-pr-26-a9b041fd.md`](reviews/review-pr-26-a9b041fd.md) — review of PR 26
 - [`reviews/review-pr-27-299f14ee.md`](reviews/review-pr-27-299f14ee.md) — review of PR 27
+- [`reviews/2026-12-06-1700-past-commits-review.md`](reviews/2026-12-06-1700-past-commits-review.md) — past-commit review of `7ba26de5..8db33cb0`
+- [`reviews/2026-12-06-1700-past-commits-review.html`](reviews/2026-12-06-1700-past-commits-review.html) — HTML page of that review
 - [`superpowers/specs/2026-06-04-cursor-harness-multi-client-install-design.md`](superpowers/specs/2026-06-04-cursor-harness-multi-client-install-design.md) — original multi-client install proposal
 
 ## Templates

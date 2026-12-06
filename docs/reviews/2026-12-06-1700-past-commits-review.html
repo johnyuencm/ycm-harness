@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past-Commit Review 2026-12-06</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#5c5b57;--line:#dddad2;--card:#fff;--med:#b45309;--low:#2f6f4f;--acc:#2b5d9b}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mut:#a5a39b;--line:#3a3934;--card:#1f1f1c;--med:#f0a54a;--low:#7cc49d;--acc:#8ab4e8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.15rem;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.sub{color:var(--mut);margin:0 0 16px}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--line) 45%,transparent);padding:1px 4px;border-radius:4px;word-break:break-all}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font-size:1.4rem}.kpi span{color:var(--mut);font-size:.85rem}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.9rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--line) 40%,var(--card))}
+.sev{font-weight:600}.MEDIUM{color:var(--med)}.LOW{color:var(--low)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.4 ui-monospace,Menlo,monospace}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Past-commit review: ycm-harness master</h1>
+<p class="sub">2026-12-06 17:00 UTC. Base <code>7ba26de58962d74b8a489aff6bf0cb7f28c22cf2</code>. Head <code>8db33cb0af830e6306219cbd00763ea7cdc085cd</code>.</p>
+
+<div class="kpis">
+<div class="kpi"><b>PASS WITH FIXES</b><span>Verdict</span></div>
+<div class="kpi"><b class="MEDIUM">MEDIUM</b><span>Highest severity</span></div>
+<div class="kpi"><b>5 / 11</b><span>Commits / files in range</span></div>
+<div class="kpi"><b>8</b><span>Findings (2 out of range)</span></div>
+<div class="kpi"><b>PR 29</b><span>Fix PR (5 findings)</span></div>
+</div>
+
+<h2>What changed in the range</h2>
+<pre>
+PR 26  first-run test fix
+  npm test --> pretest --> npm run build --> clean dist/ --> tsc (noEmitOnError)
+                                                                   |
+                         tests read dist/  &lt;----------------------+
+  CI: build step removed (pretest builds)
+
+PR 27  AGENTS.md rule 6
+  chat reply --> plain-text diagram      .md / HTML --> Mermaid
+  (sibling rule files not changed --> F1)
+</pre>
+
+<h2>Findings</h2>
+<div class="wrap"><table>
+<tr><th>ID</th><th>Severity</th><th>Finding</th><th>Evidence</th><th>Outcome</th></tr>
+<tr><td>F1</td><td class="sev MEDIUM">MEDIUM</td><td>Three chat rule files still ask for Mermaid in chat after PR 27.</td><td>New public-only guard test fails at head; 3 of 3 sed mutants killed.</td><td>Fixed in <a href="https://github.com/johnyuencm/ycm-harness/pull/29">PR 29</a></td></tr>
+<tr><td>F2</td><td class="sev LOW">LOW</td><td>CONTRIBUTING builds twice.</td><td><code>pretest</code> in <code>package.json</code>.</td><td>Fixed in PR 29 (closes issue 28)</td></tr>
+<tr><td>F3</td><td class="sev LOW">LOW</td><td>Single-file example uses <code>&amp;&amp;</code> (PowerShell 5.1 rejects it).</td><td>Read.</td><td>Fixed in PR 29</td></tr>
+<tr><td>F4</td><td class="sev LOW">LOW</td><td>Single-file run reads the <code>dist/</code> on disk; a type error leaves no <code>dist/</code>.</td><td>Probes: build exit 1 with empty <code>dist/</code>; clear message when <code>dist/</code> is missing.</td><td>Documented in PR 29</td></tr>
+<tr><td>F5</td><td class="sev LOW">LOW</td><td><code>docs/reference.md</code> calls <code>smoke</code> "CLI golden path only".</td><td><code>"smoke": "npm test"</code>.</td><td>Fixed in PR 29</td></tr>
+<tr><td>F6</td><td class="sev LOW">LOW</td><td>Build only through <code>pretest</code>; <code>ignore-scripts</code> skips it. <code>npm test -- &lt;file&gt;</code> exits 2.</td><td>Probes.</td><td><a href="https://github.com/johnyuencm/ycm-harness/issues/31">Issue 31</a></td></tr>
+<tr><td>A1</td><td class="sev MEDIUM">MEDIUM</td><td>21 test files never run in mirror <code>npm test</code>; 48 of 90 tests fail.</td><td>Run of the 21 files at head: exit 1.</td><td><a href="https://github.com/johnyuencm/ycm-harness/issues/30">Issue 30</a> (Top, Strong)</td></tr>
+<tr><td>A2</td><td class="sev LOW">LOW</td><td>A full promote drops the mirror-only note in <code>docs/reference.md</code>.</td><td>Promote dry run and diff.</td><td><a href="https://github.com/johnyuencm/harness/issues/281">harness issue 281</a></td></tr>
+</table></div>
+
+<h2>Architecture</h2>
+<pre>
+private package.json --promote--> BLOCKED (repo-identity: mirror keeps its copy)
+                                          |
+mirror package.json (old test list) ------+--> 21 test files never run (48 fail)
+</pre>
+<p>Top recommendation: one test-list rule for both repos. Strength: Strong. Not implemented here: it needs triage of 48 tests or a change to the private promote script. Second candidate: an atomic build (temp folder, then rename). Strength: Worth exploring. It belongs in the private repo.</p>
+
+<h2>Checks</h2>
+<div class="wrap"><table>
+<tr><th>Where</th><th>Command</th><th>Exit</th></tr>
+<tr><td>head</td><td><code>npm ci</code>, <code>npm run typecheck</code>, <code>npm test</code> (450 pass, 3 skip; public-only 7), <code>npm pack --dry-run</code></td><td>0, 0, 0, 0</td></tr>
+<tr><td>PR 29</td><td>same, public-only 8, plus <code>git diff --check</code></td><td>0, 0, 0, 0, 0</td></tr>
+<tr><td>range</td><td><code>ocr delegate preview</code> (11 files, 3 reviewable), <code>ocr delegate rule</code></td><td>0, 0</td></tr>
+<tr><td>range</td><td><code>ocr review --audience agent</code>: "no valid LLM endpoint configured"</td><td>1</td></tr>
+</table></div>
+<p>Full record: <a href="2026-12-06-1700-past-commits-review.md">2026-12-06-1700-past-commits-review.md</a>.</p>
+</main>
+</body>
+</html>
