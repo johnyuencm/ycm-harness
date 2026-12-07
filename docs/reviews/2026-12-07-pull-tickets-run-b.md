@@ -69,3 +69,14 @@ Score 105 = review +45, fix +40, small diff +20. Ties go to the lower number. Ro
 - Worktrees that you make from a fetched SHA are on a detached HEAD. Push them with `git push origin HEAD:<branch>`.
 
 Nothing is merged. All three PRs wait for the owner.
+
+## Remaining frontier
+
+- Score 105, not worked: TravelBuddy-Pro#793, harness#283, OpenApps#186.
+- Score 65: SImpleFP#169, OpenApps#187, CoursesPlanner#176, #181, OpenApps#185, SImpleFP#166, harness#282, ycm-harness#33, #35.
+- Hermes#5 (`claude/review-2026-12-07-0136`, head `2309c31`) is in the frontier output, but this round did not classify it. The next run must check it.
+- Skipped: GitHub Projects (GraphQL blocked), `preMORTEM` (archived).
+
+## Owner decisions (kind: decide)
+
+TravelBuddy-Pro#786 (deploy step), SImpleFP#164, TravelBuddy-Pro#682, fanyou#49, TravelBuddy-Pro#774 item 1, LLMBoardOfDirectors#2, TravelBuddy-Pro#410.
