@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past-Commit Review 2026-12-07</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#5c5b57;--line:#dddad2;--card:#fff;--med:#b45309;--low:#2f6f4f;--acc:#2b5d9b}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mut:#a5a39b;--line:#3a3934;--card:#1f1f1c;--med:#f0a54a;--low:#7cc49d;--acc:#8ab4e8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.15rem;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.sub{color:var(--mut);margin:0 0 16px}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--line) 45%,transparent);padding:1px 4px;border-radius:4px;word-break:break-all}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font-size:1.4rem}.kpi span{color:var(--mut);font-size:.85rem}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.9rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--line) 40%,var(--card))}
+.sev{font-weight:600}.INFO{color:var(--mut)}.MEDIUM{color:var(--med)}.LOW{color:var(--low)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.4 ui-monospace,Menlo,monospace}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Past-commit review: ycm-harness master</h1>
+<p class="sub">2026-12-07 01:36 UTC. Base <code>8db33cb0af830e6306219cbd00763ea7cdc085cd</code>. Head <code>e01c9bee2c2571700b534e251aa4f7377f8561db</code>. Record: <a href="2026-12-07-0136-past-commits-review.md">2026-12-07-0136-past-commits-review.md</a>.</p>
+
+<div class="kpis">
+<div class="kpi"><b>PASS WITH FIXES</b><span>Verdict</span></div>
+<div class="kpi"><b class="LOW">LOW</b><span>Highest severity</span></div>
+<div class="kpi"><b>5 / 13</b><span>Commits / files in range</span></div>
+<div class="kpi"><b>7</b><span>Findings (3 pre-existing or out of range)</span></div>
+<div class="kpi"><b>PR 34</b><span>Fix PR (4 findings)</span></div>
+</div>
+
+<h2>Range</h2>
+<pre>
+master 8db33cb0 --+--> b7708343 (PR 29: 3 rule files, guard test, docs) --> ac1a3770 merge
+                  +--> 236f753a (PR 32: review record) -----------------------> 3a71710b merge
+                                                                              --> e01c9bee (merge run records)
+</pre>
+
+<h2>Findings</h2>
+<div class="wrap"><table>
+<tr><th>ID</th><th>Severity</th><th>Grade</th><th>Finding</th><th>Evidence</th><th>Outcome</th></tr>
+<tr><td>F1</td><td class="sev LOW">LOW</td><td>CONFIRMED</td><td>The chat diagram guard checks 5 of 10 rule files.</td><td>2 sed mutants: old guard exit 0, new guard exit 1.</td><td><a href="https://github.com/johnyuencm/ycm-harness/pull/34">PR 34</a></td></tr>
+<tr><td>F2</td><td class="sev LOW">LOW</td><td>CONFIRMED</td><td>The guard accepts a negated rule.</td><td>Sed mutant: old exit 0, new exit 1.</td><td><a href="https://github.com/johnyuencm/ycm-harness/pull/34">PR 34</a></td></tr>
+<tr><td>F3</td><td class="sev LOW">LOW</td><td>CONFIRMED</td><td>CONTRIBUTING says every single-file run uses <code>dist/</code>. Most tests run <code>src/</code> through tsx.</td><td>Probe: throw in <code>src/cli/install-kit.ts</code> fails the test with no build.</td><td><a href="https://github.com/johnyuencm/ycm-harness/pull/34">PR 34</a></td></tr>
+<tr><td>F4</td><td class="sev INFO">INFO</td><td>CONFIRMED</td><td>The guard comment says <code>tests/claude-plugin.test.ts</code> is not in the mirror. It is, without the check.</td><td><code>ls</code> and <code>grep</code>.</td><td><a href="https://github.com/johnyuencm/ycm-harness/pull/34">PR 34</a></td></tr>
+<tr><td>D1</td><td class="sev LOW">LOW</td><td>PLAUSIBLE</td><td>The design discussion skill writes its HTML page outside the repo. Rule 5 says commit it.</td><td>Read of both rules.</td><td><a href="https://github.com/johnyuencm/harness/issues/286">harness issue 286</a></td></tr>
+<tr><td>D2</td><td class="sev LOW">LOW</td><td>PLAUSIBLE</td><td><code>cmd.exe</code> cannot parse <code>if [ -d ... ]</code> in the <code>test</code> script.</td><td>Read. No Windows host.</td><td><a href="https://github.com/johnyuencm/ycm-harness/issues/31">Issue 31</a> (comment)</td></tr>
+<tr><td>D3</td><td class="sev LOW">LOW</td><td>CONFIRMED</td><td>The mirror work-lite skill has no chat diagram rule. The promote backlog has 129 updates.</td><td>Diff and promote dry run.</td><td><a href="https://github.com/johnyuencm/harness/issues/269">harness issue 269</a> (comment)</td></tr>
+</table></div>
+
+<h2>Checks</h2>
+<div class="wrap"><table>
+<tr><th>Step</th><th>Exit</th></tr>
+<tr><td>Head: <code>npm ci</code>, <code>npm run typecheck</code>, <code>npm test</code> (450 pass, 3 skip; public-only 8), <code>npm pack --dry-run</code></td><td>0, 0, 0, 0</td></tr>
+<tr><td>PR 34: <code>npm run typecheck</code>, <code>npm test</code> (450 pass, 3 skip; public-only 9), <code>git diff --check</code></td><td>0, 0, 0</td></tr>
+<tr><td><code>ocr delegate preview</code> / <code>ocr delegate rule</code> / <code>ocr review</code></td><td>0 / 0 / 1 (no LLM endpoint)</td></tr>
+<tr><td>CI on head</td><td><code>test</code>: success</td></tr>
+</table></div>
+
+<h2>Architecture</h2>
+<p>Top recommendation: one source for the commander rule text. Rule 6 is hand-copied in about 11 files. Strength: Worth exploring. Not implemented: it is not Strong, and it changes install output. Filed as <a href="https://github.com/johnyuencm/harness/issues/287">harness issue 287</a>.</p>
+<pre>
+rule 6 edit --> 11 hand edits (entry files, .mdc, skills, hook)
+            --> 2 guard lists (private test, mirror public-only test)
+            --> promote (blocked by harness issue 281)
+</pre>
+
+<h2>Next action</h2>
+<p>Owner: review and merge PR 34. Decide harness issue 286. Triage issues 30, 31 and harness issues 281 and 287 before the full promote.</p>
+</main>
+</body>
+</html>

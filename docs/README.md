@@ -57,6 +57,11 @@ A journal entry points at the full record of the same run.
 - [`reviews/review-pr-29-b7708343.md`](reviews/review-pr-29-b7708343.md) — review of PR 29
 - [`reviews/review-pr-32-236f753a.md`](reviews/review-pr-32-236f753a.md) — review of PR 32
 
+### 2026-12-07 past-commit review
+
+- [`reviews/2026-12-07-0136-past-commits-review.md`](reviews/2026-12-07-0136-past-commits-review.md) — review of `8db33cb0..e01c9bee`
+- [`reviews/2026-12-07-0136-past-commits-review.html`](reviews/2026-12-07-0136-past-commits-review.html) — HTML page of that review
+
 ### Proposal
 
 - [`superpowers/specs/2026-06-04-cursor-harness-multi-client-install-design.md`](superpowers/specs/2026-06-04-cursor-harness-multi-client-install-design.md) — original multi-client install proposal
