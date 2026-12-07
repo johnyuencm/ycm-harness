@@ -85,11 +85,11 @@ Check at every edit (any tier may flag; condensing itself needs user OK per §3)
 
 - Model tier **meanings** live in `10-DISPATCH.md` §2; concrete IDs live in
   `11-INVENTORY-cursor.md` / `11-INVENTORY-claude.md` / `11-INVENTORY-codex.md`
-  (one file per harness — commanders load only the active harness). One
-  sanctioned Cursor-only mirror exists: the ycm-harness plugin's
-  `commander-dispatch.md` — when **Cursor** slugs change, update
-  `11-INVENTORY-cursor.md` first, then the mirror. Claude/Codex concrete IDs
-  have no second mirror. Entry files (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
+  (one file per harness — commanders load only the active harness). A Cursor
+  slug mirror may exist at `plugin/skills/ycm-harness-work/commander-dispatch.md`.
+  This public checkout does not ship that file. When Cursor slugs change, update
+  `11-INVENTORY-cursor.md` first. Update the mirror only when the file is present.
+  Claude and Codex IDs have no second mirror. Entry files (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
   Cursor user rules) are thin pointers to this plugin — do not paste protocol
   into them. Templates and judgment rules
   say FAST/MID/HIGH only — they must not invent model IDs.

@@ -67,13 +67,17 @@ npm run commander:install
 This public checkout does not ship `operator-system/`. Do not run `npm run commander:overlay` here. That script is not in the tree. `commander:install` creates `~/.agents/system/LESSONS.md` when the file is missing. It does not overwrite an existing journal.
 
 ### 2. Project client assets into my agent host
-Detect whether this workspace is Cursor and/or OpenCode. Then:
+Run sync with no client flag. It installs each client whose home directory exists: Cursor, Codex, OpenCode, and Claude Code.
 
 ```bash
-ycm-harness install --client cursor
-# or: ycm-harness sync
+ycm-harness sync
 ycm-harness doctor
 ```
+
+`sync` registers Claude Code when `~/.claude` exists.
+`ycm-harness install --client` accepts `cursor`, `opencode`, or `all`.
+`all` covers Cursor, Codex, and OpenCode.
+Prefer `sync` for a full install.
 
 Fix doctor failures that are clearly install-related. Do not invent personal
 paths or commit machine-specific audits into a public product repo.
@@ -215,10 +219,11 @@ ycm-harness init
 
 ## Skill split
 
-The packaged plugin exposes two harness entrypoints:
+The packaged plugin has three harness work entrypoints:
 
 - `ycm-harness-design`: pre-work design flow. It resolves scope, then creates one goal and implementation-ready tickets. Optional Matt Pocock skills are `grill-with-docs`, `to-spec`, `to-tickets`, and `wayfinder`.
 - `ycm-harness-work`: execution flow. It starts from implementation-ready tickets, then runs implement, submit, the two-phase review, `verify run`, and goal close-out. It does not walk retired phase or ritual commands.
+- `ycm-harness-work-lite`: quick tasks with no harness CLI state. It runs implement, verify, and one independent review. It does not write goals or tickets.
 
 **Matt Pocock skills are external.** `to-spec`, `to-tickets`, `wayfinder`, `grill-with-docs`, `tdd`, `domain-modeling`, `codebase-design`, and `improve-codebase-architecture` are **not** vendored into this repo. Install and keep them updated via Claude Code:
 
@@ -294,9 +299,11 @@ Fix-loop: max 3 rounds. Invoke `$hard-problem-solving` before editing; re-submit
 
 The `session` command exits 2. Use `status`, `next`, and `checkpoint`. The SessionStart hook prints the active goal, ticket, and next action. The old poll commands are in the [archive](archive/2026-11-22-retired-workflow-reference.md).
 
-## Cursor plugin
+## Plugin files
 
-The `plugin/` folder is a ready-to-install Cursor plugin layout:
+The `plugin/` folder is the install source for Cursor, Codex, OpenCode, and Claude Code.
+
+The short skill catalog is in the [README](../README.md#all-skills). The [doc index](README.md#skills) links every skill file.
 
 - `plugin/.cursor-plugin/plugin.json` — plugin manifest.
 - `plugin/hooks/hooks-cursor.json` — registers Cursor `sessionStart` and `stop`.
@@ -311,13 +318,16 @@ The `plugin/` folder is a ready-to-install Cursor plugin layout:
   - It skips a continued turn (`stop_hook_active`, or Cursor `loop_count > 0`) and `YCM_NOTES_CHECK=off`. It fails open without a readable transcript and always exits 0.
 - `plugin/skills/ycm-harness-design/SKILL.md` — design and planning skill.
 - `plugin/skills/ycm-harness-work/SKILL.md` — work execution skill (`name: ycm-harness-work`).
+- `plugin/skills/ycm-harness-work-lite/SKILL.md` — quick tasks with no harness state (`$ycm-harness-work-lite`).
 - `plugin/skills/hard-problem-solving/SKILL.md` — evidence-first RCA for review fix-loop (`$hard-problem-solving`).
 - `plugin/skills/llm-wiki/SKILL.md` — Karpathy compounding-wiki pattern: ingest, query, lint (`$llm-wiki`); pairs with `ycm-harness wiki` CLI.
 - `plugin/skills/commander/SKILL.md` — commander protocol router into this plugin's `commander-system/system/` (`$commander` / `/commander`).
 - `plugin/rules/commander.mdc` — always-apply pointer at the plugin-sourced commander files.
 - This tree has no `plugin/commands/commander.md`. The skill file is the command source.
 - `plugin/skills/plan-and-advance/SKILL.md` — plan first, mandatory self-grill (Decisions + Edge cases), advance the idea, then implement without interviewing.
+- `plugin/skills/merge-branches-to-master/SKILL.md` — merge branches or pull requests, then review the pinned head (`$merge-branches-to-master`).
 - `plugin/skills/pull-tickets/SKILL.md` — pull unblocked `ready-for-agent` issues, prioritize top 3, implement each via `ycm-harness-work-lite`.
+- `plugin/skills/create-github-tickets/SKILL.md` — open a clear GitHub issue with `gh` (`$create-github-tickets`).
 - `plugin/skills/summarizing-goal-achievement/SKILL.md` — finish closing report: achieved / what now / phase purpose+status / how much / how well (invoked from `ycm-harness-work` after finish bookkeeping).
 - `plugin/skills/run-technical-design-discussion/` — evidence-grounded technical architecture discussion (`SKILL.md` + `driver.mjs`); standalone packet/validate/smoke workflow that does not enter harness phase state.
 - `plugin/skills/review-past-commits/SKILL.md` — review landed work over a pinned commit range, in any kind of project: intent ledger, ten domain-neutral review questions, graded findings, independent verification, report committed into the project.
@@ -325,6 +335,9 @@ The `plugin/` folder is a ready-to-install Cursor plugin layout:
 - `plugin/skills/explainer/SKILL.md` — pick the clearest output format: STE text, a diagram, an HTML page, or a narrated video (`$explainer`).
 - `plugin/skills/eli5/SKILL.md` — explain to a complete beginner as an HTML page with big pictures and few words (`$eli5`); routes to `explainer`.
 - `plugin/skills/designing-ux-mechanics/SKILL.md` — design and audit app mechanics before visuals: one-router back, at most one layer, load/empty/error states, single-flight actions, live data, motion; stress walk in `checklist.md` (`$designing-ux-mechanics`).
+- `plugin/skills/autonomous-harness/SKILL.md` — autonomy baseline: durable follow-ups and bounded authority (`$autonomous-harness`).
+- `plugin/skills/create-skill/SKILL.md` — author a portable skill (`$create-skill`).
+- `plugin/skills/migrate-multica-to-github-projects/SKILL.md` — copy Multica tickets to GitHub Issues and a Project (`$migrate-multica-to-github-projects`).
 - `plugin/rules/ycm-harness.mdc` — thin rule pointing agents at the harness CLI.
 - `plugin/rules/git-commits.mdc` — default commit+push after implementation (worktree and irreversible-op exceptions).
 
@@ -374,7 +387,7 @@ Version 3 `state.json` holds `goals`, `local_tickets`, `checkpoints`, `evidence`
 
 Atomic writes use temp-file + rename. The events log is append-only. Do not edit it by hand.
 
-> **Concurrency note.** `state.json` is written through `tmp + rename`, so a single in-flight write is crash-safe. There is no advisory lock or optimistic-concurrency token, so two CLI invocations racing the same file (for example a session-start hook firing while the agent runs `wiki page upsert`) will last-write-wins and silently drop the loser's mutation. The harness assumes serial CLI usage from a single agent loop. A version field is on the follow-up list once we see it bite in practice.
+> **Concurrency note.** `state.json` is written through `tmp + rename`, so a single in-flight write is crash-safe. There is no advisory lock or optimistic-concurrency token, so two CLI invocations racing the same file (for example a session-start hook firing while the agent runs `ticket submit`) will last-write-wins and silently drop the loser's mutation. The harness assumes serial CLI usage from a single agent loop. A version field is on the follow-up list once we see it bite in practice.
 
 ## Tests
 

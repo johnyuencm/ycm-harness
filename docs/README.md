@@ -26,19 +26,39 @@ Living behavior is [`reference.md`](reference.md) and [`lean-0.3.md`](lean-0.3.m
 
 ## Records
 
+These files are point-in-time records. They are not the current contract.
+A journal entry points at the full record of the same run.
+
+### 2026-09-30 review
+
 - [`reviews/2026-09-30-full-review.md`](reviews/2026-09-30-full-review.md) — review record
 - [`reviews/2026-09-30-fix-log.md`](reviews/2026-09-30-fix-log.md) — classification of that review
+
+### 2026-10-01 decision follow-up
+
 - [`reviews/2026-10-01-decision-followup.md`](reviews/2026-10-01-decision-followup.md) — public export log
-- [`reviews/2026-12-05-2100-merge-open-prs.md`](reviews/2026-12-05-2100-merge-open-prs.md) — merge run record of 2026-12-05
-- [`reviews/2026-12-05-merge-run-2100.md`](reviews/2026-12-05-merge-run-2100.md) — journal entry of that run
+
+### 2026-12-05 merge run
+
+- [`reviews/2026-12-05-2100-merge-open-prs.md`](reviews/2026-12-05-2100-merge-open-prs.md) — full record
+- [`reviews/2026-12-05-merge-run-2100.md`](reviews/2026-12-05-merge-run-2100.md) — journal entry
 - [`reviews/review-pr-26-a9b041fd.md`](reviews/review-pr-26-a9b041fd.md) — review of PR 26
 - [`reviews/review-pr-27-299f14ee.md`](reviews/review-pr-27-299f14ee.md) — review of PR 27
-- [`reviews/2026-12-06-1700-past-commits-review.md`](reviews/2026-12-06-1700-past-commits-review.md) — past-commit review of `7ba26de5..8db33cb0`
+
+### 2026-12-06 past-commit review
+
+- [`reviews/2026-12-06-1700-past-commits-review.md`](reviews/2026-12-06-1700-past-commits-review.md) — review of `7ba26de5..8db33cb0`
 - [`reviews/2026-12-06-1700-past-commits-review.html`](reviews/2026-12-06-1700-past-commits-review.html) — HTML page of that review
-- [`reviews/2026-12-06-2100-merge-open-prs.md`](reviews/2026-12-06-2100-merge-open-prs.md) — merge run record of 2026-12-06
-- [`reviews/2026-12-06-merge-run-2100.md`](reviews/2026-12-06-merge-run-2100.md) — journal entry of that run
+
+### 2026-12-06 merge run
+
+- [`reviews/2026-12-06-2100-merge-open-prs.md`](reviews/2026-12-06-2100-merge-open-prs.md) — full record
+- [`reviews/2026-12-06-merge-run-2100.md`](reviews/2026-12-06-merge-run-2100.md) — journal entry
 - [`reviews/review-pr-29-b7708343.md`](reviews/review-pr-29-b7708343.md) — review of PR 29
 - [`reviews/review-pr-32-236f753a.md`](reviews/review-pr-32-236f753a.md) — review of PR 32
+
+### Proposal
+
 - [`superpowers/specs/2026-06-04-cursor-harness-multi-client-install-design.md`](superpowers/specs/2026-06-04-cursor-harness-multi-client-install-design.md) — original multi-client install proposal
 
 ## Templates
