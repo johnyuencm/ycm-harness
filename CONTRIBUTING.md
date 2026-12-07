@@ -28,7 +28,7 @@ Node.js **>= 20** is required.
   npm run build
   node --test --import tsx/esm tests/doctor.test.ts
   ```
-- A single-file run uses the `dist/` that is on disk. Build again after each change in `src/`, or the run tests old code.
+- Most test files import `src/` through `tsx`, so they run your current code. Some tests start the built CLI or read `dist/`. For these tests, a single-file run uses the `dist/` that is on disk. Build again after each change in `src/`, or these tests run old code.
 - `tsconfig.json` sets `noEmitOnError`. A build with a type error leaves no `dist/`. A global `ycm-harness` from `npm link` then fails until a build passes.
 
 Tests that exist only in the public repo live under `tests/public-only/`.
