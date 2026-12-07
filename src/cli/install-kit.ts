@@ -83,6 +83,7 @@ const HARNESS_SKILL_DIRS = [
   "explainer",
   "eli5",
   "designing-ux-mechanics",
+  "study-explainer-video",
 ] as const;
 
 /** Plugin-native skills: not copied to ~/.cursor/skills; they update with the plugin. */

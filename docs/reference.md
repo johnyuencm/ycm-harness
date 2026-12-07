@@ -16,6 +16,8 @@ skill packs. Install these separately; `ycm-harness doctor` audits all three.
 | [mattpocock-skills](https://github.com/mattpocock/skills) (`mattpocock-skills@mattpocock`) | Spec/tickets, TDD, architecture finish passes the harness skills call out | `claude plugin marketplace add mattpocock/skills && claude plugin install mattpocock-skills@mattpocock` then `/setup-matt-pocock-skills` |
 | [ralph-loop](https://github.com/anthropics/claude-plugins-official) (`ralph-loop@claude-plugins-official`) | Persistence loop during long execute turns | `claude plugin install ralph-loop@claude-plugins-official` |
 | [ponytail](https://github.com/DietrichGebert/ponytail) (`ponytail@ponytail`) | Minimalism / YAGNI discipline so agents write less code | `claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail` (Cursor: install from the marketplace, or copy `.cursor/rules/ponytail.mdc`) |
+| [hyperframes](https://github.com/heygen-com/hyperframes) (skills) | HTML-to-video renderer that `study-explainer-video` builds on | `npx skills add heygen-com/hyperframes -g` |
+| [socratic-tutor](https://github.com/janestreet/agent_skills) (Jane Street skill) | Socratic tutoring to mastery: diagnostic, skill map, spaced review | `npx skills add janestreet/agent_skills --skill socratic-tutor -g` (or copy `socratic-tutor/` into your skills folder) |
 
 Other complementary skills are fine as long as you keep **one** workflow OS per
 session: ycm-harness coordination plus these vendor skills, not a second
@@ -94,6 +96,10 @@ audits all three when Cursor and/or Claude Code is present:
 - ponytail@ponytail — minimalism / YAGNI
   `claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail`
   (Cursor: marketplace install, or copy `.cursor/rules/ponytail.mdc`)
+- hyperframes (heygen-com/hyperframes) — HTML-to-video, needed by study-explainer-video
+  `npx skills add heygen-com/hyperframes -g`
+- socratic-tutor (janestreet/agent_skills) — Socratic tutoring
+  `npx skills add janestreet/agent_skills --skill socratic-tutor -g`
 
 If a plugin cannot be installed non-interactively, list the exact command I
 should run and continue with the rest of setup.
