@@ -62,6 +62,20 @@ A journal entry points at the full record of the same run.
 - [`reviews/2026-12-07-0136-past-commits-review.md`](reviews/2026-12-07-0136-past-commits-review.md) — review of `8db33cb0..e01c9bee`
 - [`reviews/2026-12-07-0136-past-commits-review.html`](reviews/2026-12-07-0136-past-commits-review.html) — HTML page of that review
 
+### 2026-12-07 pull-tickets run B and PR 34 panel
+
+- [`reviews/2026-12-07-pull-tickets-run-b.md`](reviews/2026-12-07-pull-tickets-run-b.md) — pull-tickets run record, round B
+- [`../artifacts/review-pr-34-bf144bc.md`](../artifacts/review-pr-34-bf144bc.md) — panel review of PR 34 (tech_lead and project_manager)
+- [`../artifacts/review-pr-34-a9ce61b-user_advocate.md`](../artifacts/review-pr-34-a9ce61b-user_advocate.md) — user_advocate review of PR 34
+
+### 2026-12-07 merge run
+
+- [`reviews/2026-12-07-1230-merge-open-prs.md`](reviews/2026-12-07-1230-merge-open-prs.md) — full record
+- [`reviews/2026-12-07-merge-run-1230.md`](reviews/2026-12-07-merge-run-1230.md) — journal entry
+- [`reviews/review-pr-33-0ea575eb.md`](reviews/review-pr-33-0ea575eb.md) — review of PR 33
+- [`reviews/review-pr-34-62c8fe77.md`](reviews/review-pr-34-62c8fe77.md) — review of PR 34
+- [`reviews/review-pr-35-f6bc1778.md`](reviews/review-pr-35-f6bc1778.md) — review of PR 35
+
 ### Proposal
 
 - [`superpowers/specs/2026-06-04-cursor-harness-multi-client-install-design.md`](superpowers/specs/2026-06-04-cursor-harness-multi-client-install-design.md) — original multi-client install proposal
