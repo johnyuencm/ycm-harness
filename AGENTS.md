@@ -1,17 +1,34 @@
 # Public mirror notes
 
 This checkout is the **public product mirror** of `ycm-harness`.
+The source of truth is the private repo `johnyuencm/harness`.
+Rule: every change here must exist in private first (public ⊆ private).
 
-Edit product code in the sibling **private** checkout first
-(`johnyuencm/harness` / local `private-harness/`), then promote:
+## Before you commit here
+
+This rule covers every change: code, skills, docs, tests, review records and merge records.
+
+1. Make the change in the private checkout. Its folder is the sibling `../private_harness/` (underscore).
+   In the cloud workspace it is `/home/user/workspace/harness/private_harness`.
+2. Commit and push private first.
+3. Promote from private, then commit and push public:
 
 ```bash
-cd ../private-harness
-npm run promote:public
-npm run promote:public -- --apply
+cd ../private_harness
+npm run promote:public -- --paths <changed paths>          # dry-run
+npm run promote:public -- --paths <changed paths> --apply
 ```
 
-Contract: `../private-harness/docs/dual-repo-private-first.md`.
+Only two paths are public-first: this `AGENTS.md` and `tests/public-only/`.
+
+Scheduled routines (review-past-commits, merge, pull-tickets, weekly tidy):
+
+- Do not open fix PRs on this repo. Fix in `johnyuencm/harness`, then promote.
+- Do not review this repo on its own. Review `johnyuencm/harness`; its range covers the mirror.
+- Write review and merge records in `johnyuencm/harness` (`artifacts/`), not here.
+- If you cannot reach the private repo, stop. Open an issue here that names the change. Do not commit it here.
+
+Contract: `../private_harness/docs/dual-repo-private-first.md`.
 
 ## Agent skills
 
