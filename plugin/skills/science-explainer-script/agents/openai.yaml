@@ -1,0 +1,4 @@
+interface:
+  display_name: "Science explainer video"
+  short_description: "Make a science explainer video: script, render, and a YouTube upload sheet"
+  default_prompt: "Use $science-explainer-script to turn this idea into an explainer video and its YouTube upload sheet."
