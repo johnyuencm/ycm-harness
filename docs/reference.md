@@ -16,7 +16,7 @@ skill packs. Install these separately; `ycm-harness doctor` audits all three.
 | [mattpocock-skills](https://github.com/mattpocock/skills) (`mattpocock-skills@mattpocock`) | Spec/tickets, TDD, architecture finish passes the harness skills call out | `claude plugin marketplace add mattpocock/skills && claude plugin install mattpocock-skills@mattpocock` then `/setup-matt-pocock-skills` |
 | [ralph-loop](https://github.com/anthropics/claude-plugins-official) (`ralph-loop@claude-plugins-official`) | Persistence loop during long execute turns | `claude plugin install ralph-loop@claude-plugins-official` |
 | [ponytail](https://github.com/DietrichGebert/ponytail) (`ponytail@ponytail`) | Minimalism / YAGNI discipline so agents write less code | `claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail` (Cursor: install from the marketplace, or copy `.cursor/rules/ponytail.mdc`) |
-| [hyperframes](https://github.com/heygen-com/hyperframes) (skills) | HTML-to-video renderer that `study-explainer-video` builds on | `npx skills add heygen-com/hyperframes -g` |
+| [hyperframes](https://github.com/heygen-com/hyperframes) (skills) | HTML-to-video renderer that `study-explainer-video` and `science-explainer-script` build on | `npx skills add heygen-com/hyperframes -g` |
 | [socratic-tutor](https://github.com/janestreet/agent_skills) (Jane Street skill) | Socratic tutoring to mastery: diagnostic, skill map, spaced review | `npx skills add janestreet/agent_skills --skill socratic-tutor -g` (or copy `socratic-tutor/` into your skills folder) |
 
 Other complementary skills are fine as long as you keep **one** workflow OS per
@@ -96,7 +96,7 @@ audits all three when Cursor and/or Claude Code is present:
 - ponytail@ponytail — minimalism / YAGNI
   `claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail`
   (Cursor: marketplace install, or copy `.cursor/rules/ponytail.mdc`)
-- hyperframes (heygen-com/hyperframes) — HTML-to-video, needed by study-explainer-video
+- hyperframes (heygen-com/hyperframes) — HTML-to-video, needed by study-explainer-video and science-explainer-script
   `npx skills add heygen-com/hyperframes -g`
 - socratic-tutor (janestreet/agent_skills) — Socratic tutoring
   `npx skills add janestreet/agent_skills --skill socratic-tutor -g`
@@ -339,6 +339,8 @@ The short skill catalog is in the [README](../README.md#all-skills). The [doc in
 - `plugin/skills/review-past-commits/SKILL.md` — review landed work over a pinned commit range, in any kind of project: intent ledger, ten domain-neutral review questions, graded findings, independent verification, report committed into the project.
 - `plugin/skills/integrating-google-adsense/SKILL.md` — connect a public website to Google AdSense (loader, account meta, ads.txt, CSP, manual units).
 - `plugin/skills/explainer/SKILL.md` — pick the clearest output format: STE text, a diagram, an HTML page, or a narrated video (`$explainer`).
+- `plugin/skills/study-explainer-video/SKILL.md` — long narrated explainer video with HyperFrames and a text-to-speech voice; also short demo videos.
+- `plugin/skills/science-explainer-script/SKILL.md` — science explainer video end to end: script in a calm explainer style, render, and a YouTube upload sheet (`scripts/chapters.mjs` checks the chapters).
 - `plugin/skills/eli5/SKILL.md` — explain to a complete beginner as an HTML page with big pictures and few words (`$eli5`); routes to `explainer`.
 - `plugin/skills/designing-ux-mechanics/SKILL.md` — design and audit app mechanics before visuals: one-router back, at most one layer, load/empty/error states, single-flight actions, live data, motion; stress walk in `checklist.md` (`$designing-ux-mechanics`).
 - `plugin/skills/autonomous-harness/SKILL.md` — autonomy baseline: durable follow-ups and bounded authority (`$autonomous-harness`).

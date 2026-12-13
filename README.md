@@ -191,6 +191,7 @@ Node.js 20 or later. For a hands-off setup, paste the agent prompt in
 - `plugin/skills/llm-wiki/` — compounding project wiki.
 - `plugin/skills/explainer/` — pick the clearest format: text, diagram, HTML page or video.
 - `plugin/skills/study-explainer-video/` — long narrated explainer video with HyperFrames and local TTS.
+- `plugin/skills/science-explainer-script/` — science explainer script, render, and a YouTube upload sheet.
 - `plugin/skills/eli5/` — explain to a beginner with big pictures.
 - `plugin/skills/autonomous-harness/` — autonomy baseline: durable follow-ups, bounded authority.
 - `plugin/skills/create-skill/` — author a portable skill.
