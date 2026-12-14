@@ -82,3 +82,51 @@ test("harness rule documents lite carve-out", async () => {
   assert.match(rule, /Lite carve-out/);
   assert.match(rule, /ycm-harness-work-lite/);
 });
+
+// By default Mermaid makes each diagram id from Date.now(). Two diagrams that render in the same
+// millisecond get the same id, and the second one draws into the first with no error.
+const MERMAID_INIT = "mermaid.initialize({ startOnLoad: true, deterministicIds: true })";
+
+test("each skill that puts Mermaid in an HTML page gives the deterministicIds line and the reason", async () => {
+  for (const file of [
+    "plugin/skills/explainer/SKILL.md",
+    "plugin/skills/run-technical-design-discussion/SKILL.md",
+    "plugin/skills/ycm-harness-work-lite/finish-architecture.md",
+    "plugin/skills/ycm-harness-work/finish-architecture.md",
+  ]) {
+    const text = await fs.readFile(path.join(repo, file), "utf8").catch(() => null);
+    // Some installs ship without the ycm-harness-work skill.
+    if (text === null && file.startsWith("plugin/skills/ycm-harness-work/")) continue;
+    assert.ok(text?.includes(MERMAID_INIT), `${file} must give: ${MERMAID_INIT}`);
+    assert.match(text ?? "", /same millisecond/, `${file} must say why`);
+  }
+});
+
+test("every template, skill file or committed HTML page that starts Mermaid sets deterministicIds", async () => {
+  let calls = 0;
+  // Records (.md) under artifacts/ and docs/ can quote an old call. Only their HTML pages render.
+  // A folder that this checkout does not have is skipped.
+  for (const [dir, pick] of [["plugin", /./], ["templates", /./], ["artifacts", /\.html?$/i], ["docs", /\.html?$/i]] as const) {
+    const names = await fs.readdir(path.join(repo, dir), { recursive: true }).catch(() => [] as string[]);
+    for (const name of names.filter((n) => pick.test(n))) {
+      const file = path.join(repo, dir, name);
+      if (!(await fs.stat(file)).isFile()) continue;
+      const text = await fs.readFile(file, "utf8");
+      // mermaid.init() is the old name. It calls initialize() with its options, then run().
+      // shortcut: the options end at the first ")", so a ")" inside them fails the check; parse the call if one does.
+      const starts = [...text.matchAll(/mermaid\.init(?:ialize)?\(([^)]*)\)/g)];
+      for (const [call, options] of starts) {
+        calls += 1;
+        // A comment does not set an option. shortcut: a "//" in a string (a URL) also cuts the options and fails the check.
+        assert.match((options ?? "").replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ""), /deterministicIds:\s*true/, `${dir}/${name}: ${call}`);
+      }
+      // A page that loads or runs Mermaid with no initialize() call gets the defaults: deterministicIds is false.
+      if (/mermaid[\w.@\/-]*\.m?js|mermaid\.run\(/.test(text)) {
+        assert.ok(starts.length > 0, `${dir}/${name} loads or runs Mermaid, but has no mermaid.initialize call`);
+      }
+    }
+  }
+  // The floor proves that the scan reached the skill files. The three skill calls (explainer,
+  // run-technical-design-discussion, work-lite finish-architecture) are the minimum, so keep it at 3.
+  assert.ok(calls >= 3, `expected the skill lines, found ${calls} calls`);
+});
