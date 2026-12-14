@@ -37,6 +37,8 @@ Write in ASD-STE100 Simplified Technical English, about 80% strict:
 
 - Use a plain-text box-and-arrow diagram in a code block for chat or terminal output. Chat cannot render Mermaid.
 - Use Mermaid only inside HTML pages or `.md` files. In a `.md` file, use a fenced ```mermaid block.
+- In an HTML page, start Mermaid with `mermaid.initialize({ startOnLoad: true, deterministicIds: true })`. Add other options, for example `theme`, to the same object. Without `deterministicIds`, two diagrams that render in the same millisecond get the same id, and one diagram draws into the other with no error.
+- A later `mermaid.run()` call starts the ids again. Then a new diagram gets the id of a diagram that is already on the page, and one diagram draws into the other. So draw all diagrams when the page loads.
 - Use inline SVG inside an HTML page when layout matters.
 - Show the real mechanism: real component names, real data flow, real order. Do not draw generic boxes.
 - Max about 12 nodes per diagram. Split bigger systems into several diagrams.
