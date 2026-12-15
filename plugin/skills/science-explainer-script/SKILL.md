@@ -1,6 +1,6 @@
 ---
 name: science-explainer-script
-description: Make an animated science explainer video for YouTube (long-form or short) end to end - a narrated script with a calm curious narrator, "you" in the scene, big numbers turned into familiar things, one analogy per mechanism, "But" turns, honest limits and a hopeful close, with [VISUAL] notes and a claims sheet; then the render; then an upload sheet that says what to place in each YouTube field (title, description, chapters, thumbnail). Use when the user asks for an explainer video or its script, a what-if science video, a "Kurzgesagt-style" or "in a nutshell" style video, to rewrite a reel script as a long video, or for a YouTube title, description, chapters or thumbnail.
+description: Make an animated science explainer video for YouTube (long-form or short) end to end - a narrated script with a calm curious narrator, "you" in the scene, big numbers turned into familiar things, one analogy per mechanism, "But" turns, honest limits and a hopeful close, with a story brief and a claims sheet, then a separate storyboard, animation and voiceover, then an upload sheet that says what to place in each YouTube field (title, description, chapters, thumbnail). Use when the user asks for an explainer video or its script, a what-if science video, a "Kurzgesagt-style" or "in a nutshell" style video, to rewrite a reel script as a long video, or for a YouTube title, description, chapters or thumbnail.
 ---
 
 # Science explainer video
@@ -11,15 +11,56 @@ Full evidence, sources and more examples: `references/style-research.md`. Read i
 
 ## Workflow
 
-0. **Brainstorm in, story out.** When the user gives a brainstorm or chat, treat it as raw material, not a list to cover. Extract only: the most interesting points, the questions raised and their answers, surprising conclusions and results, and thought experiments. Build the acts around those questions and answers.
-1. **Question, not topic.** Write the one question the video answers, as a viewer would ask it ("How do you cool a computer on the Moon?"). If the user gave ideas, sort them: keep the ones that serve that question and hold up; drop the rest. Do not use every idea just because the user mentioned it. Never mention a silly idea, not even to debunk it, unless viewers commonly believe it (a myth worth one line). Use no childish analogy (bicycle pumps, toys); pick an everyday machine the viewer respects, such as a fridge or a car heater.
-2. **Facts first.** List each claim with its number and source or calculation. Check every number and every scale comparison with arithmetic before you write it. Note each simplification you choose.
-3. **Act map.** Pick a length (150 words per minute) and map the acts (below). Each act gets one job and ends on a turn.
-4. **Draft** in the voice rules. Write full natural sentences that explain; do not compress ideas into slogans.
-5. **[VISUAL] note** under each paragraph: the metaphor to draw, the scale object, any number shown on screen.
-6. **Self-check** with the checklist. Then give the script to the user for approval before any voice or video spend (the approval gate in `ycm-harness:what-if-reel`: save the file and note the approval at its top).
-7. **Make the video** (below) after the approval.
-8. **Upload sheet** (last section) after the final render. The user uploads; you tell them what to place in each field.
+### Keep a story brief
+
+Save `<title>-brief.md` beside the script. Read it before each pass. Update it after feedback, edits and rendering.
+Record the audience, central question, intended conclusion, stakes and any explicit time limit.
+Watch the supplied reference and read its transcript when available. Map its explanations, examples, objections and payoff by timestamp.
+Mark gaps in access. Record each requested emphasis separately. Distinguish required points from other brainstorm ideas.
+
+| ID | User point or source time | Priority | Evidence or correction | How to tell it and why it matters | Script beat | Shot | Final time |
+|---|---|---|---|---|---|---|---|
+| P1 | Who can release a payment? | Required | Check custody terms | Try the same purchase after a freeze | B2 | S3–S4 | Pending |
+
+Keep the user's wording beside any correction. Preserve the underlying question when evidence changes the answer.
+Explain the correction in the story. Flag unresolved claims. Ask before dropping a required point or changing the thesis.
+Record the reason for each source omission or combination. A memorable example must lead back to the central question.
+
+Study the supplied material and relevant examples such as 3Blue1Brown and Kurzgesagt.
+Record a specific source and a technique for each design pass in the brief.
+For example, study how a story raises the stakes and how a diagram changes one variable at a time.
+Use original words, art and motion. Keep channel references in production notes.
+
+### Design 1 — Write the script
+
+1. Start with a decision the viewer faces. State what changes if the decision goes wrong.
+2. Check claims against reliable sources. Verify numbers and comparisons. Separate observations, assumptions and predictions in the claims sheet.
+3. Arrange the points into a causal story. Give each beat an ID, a question, an explanation and a consequence.
+4. Write the full narration and dialogue. Let each consequence raise the next question. Resolve the original decision in the close.
+5. Read it aloud without pictures. Check every required point and the source map against the spoken argument.
+6. Without an explicit limit, let the story determine runtime. Estimate duration afterwards at about 150 spoken words per minute.
+   Include time for demonstrations and pauses. The tables below are examples. Preserve depth even when a shorter hook works.
+7. Save the script for approval. Follow the approval gate in `ycm-harness:what-if-reel`. Record approval at the top before voice or video spend.
+
+### Design 2 — Build the storyboard
+
+Save `<title>-storyboard.md` separately. Map each script beat to as many shots as the explanation needs.
+For each shot, ask “So what?” Name what the viewer expects, what changes and why the next choice matters.
+Choose a clear focal point. Use contrast, scale, movement or a pause to guide attention.
+Invite a prediction before a reveal. Preserve recognizable objects across cuts so viewers can compare outcomes.
+Show the cause in motion. Avoid repeating the narration as screen text.
+
+| Shot / point / beat | Speaker and exact cue | Viewer question | [VISUAL] Start → action → result | Focus and payoff | Transition / timing |
+|---|---|---|---|---|---|
+| S4 / P1 / B2 | Narrator, “Try again.” | Can we spend it? | Hold balance steady → freeze account → payment stops | Highlight available funds falling to zero | Hold, then follow the unpaid order |
+
+Review the sequence without sound. Check that each change is visible and supports the spoken claim.
+Compare both designs with the brief before production. Revise both when an explanation changes.
+
+### Produce and verify
+
+Combine the approved script and storyboard in the builder. Follow “Make the video” below.
+Verify the finished cut against the brief before preparing the upload sheet.
 
 ## Structure
 
@@ -34,7 +75,7 @@ Hook, promise, simple model, "But", fix, bigger "But", best answer, honest limit
 | Best answer + honest limit | 3:40-4:30 | 6:30-9:15 | Combine; what it cannot do and why; a tempting idea that fails |
 | Close | 4:30-5:00 | 9:15-10:00 | Callback to the hook image; zoom out; hopeful last line |
 
-This act map is for videos of 5 min or more. For a short (under 3 min), write with the story structure of `ycm-harness:what-if-reel`, and keep the voice rules and devices below.
+This act map is for videos of 5 min or more. For a requested short (under 3 min), write with the story structure of `ycm-harness:what-if-reel`, and keep the voice rules and devices below.
 
 ## Voice rules
 
@@ -59,9 +100,9 @@ This act map is for videos of 5 min or more. For a short (under 3 min), write wi
 
 A wrong reason hurts more than a missing one, because viewers repeat it. For each "why" in the script:
 
-- Name the real cause. Test it: if this reason were false, would the conclusion change? If not, it is a side point. Cut it or move it.
-- Do not argue against a property that never mattered. Example: "gold is useless on Mars" proves nothing, because gold was never valued for its use. Its value is an agreement that it is rare, which makes it a reserve. The real point is what breaks that agreement.
-- When the user corrects an argument, fix it in every place: the script, the source post, sibling posts and each shot.
+- Name the real cause. Test it: if this reason were false, would the conclusion change? If not, it is a side point. Move it to the right beat. Cut only material outside the required points. Record why.
+- Test the missing step. For example, finding metal in space does not establish how much can reach a market at a competitive cost.
+- Apply corrections to the brief, script, claims, storyboard and affected shots. Keep unrelated files unchanged.
 
 ## Characters (when the video uses them)
 
@@ -73,15 +114,14 @@ The genre uses one narrator. When the user wants characters, keep the narrator f
 # <Title> (draft <date>, awaiting approval)
 Question: <one line>. Length: <min> min, <words> words. Cast: NARRATOR (+ characters).
 
-## 1. <Act name>
+## B1. <Beat name> (<point IDs>)
 NARRATOR: <text>
 MAYA: <text>
-[VISUAL] <what to draw; scale object; on-screen numbers>
 
 ## Claims sheet
 | Claim | Number | Source or calculation |
 ## Simplifications made
-## Cut on purpose (only ideas a viewer would expect; never list silly ones)
+## Changes from the reference and reasons (see brief)
 ```
 
 ## Make the video
@@ -95,7 +135,12 @@ Pick the builder by shape. Do not build a new one.
 
 Both render HTML with the `hyperframes` skill.
 
-- Turn each [VISUAL] note into one shot. Reuse the art helpers of the project.
+- Use the builder’s existing components for art, labels, camera, animation, captions and sound.
+- Link shot IDs to script beats in the schedule. Record each speaker separately when the script uses multiple voices.
+- Measure the voice tracks. Anchor each reveal to its spoken cue. Leave time to read and compare before the next cut.
+- Render a preview. Check the opening, key action and result of each shot with sound. Check speaker changes and caption timing.
+- Watch the final cut. Fill in actual times in the brief. Confirm each required point has a spoken explanation and a visible payoff.
+  If either is missing, fix the affected components and render again. Recheck the conclusion against the original question.
 - Voice: use the free voice first. Use a paid voice only after the user approves the cost.
 - Run the builder's check. Then look at the end frame of every new or changed shot. Fix text that runs past its box and labels that touch the captions.
 - A one-word script change still needs a new render. Record which render the user already uploaded, and the spoken differences from the final one.
@@ -163,7 +208,7 @@ Thumbnails: <path a> (<text>), <path b> (<text>)
 - [ ] One honest limit and one failed tempting idea are in the script.
 - [ ] The last lines call back to the hook and end hopeful.
 - [ ] No sentence that neither moves the story nor sets up a visual.
-- [ ] Word count fits the length at 150 words per minute.
+- [ ] The story covers the brief. Measured timing meets any explicit limit.
 - [ ] No channel name, mascot, catchphrase or quoted line.
 - [ ] Each "why" is the real cause (argument check).
 - [ ] After the render: chapters pass `scripts/chapters.mjs`, the thumbnail is under 2 MB, and the upload sheet is committed.
