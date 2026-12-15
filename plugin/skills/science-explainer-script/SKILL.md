@@ -1,6 +1,6 @@
 ---
 name: science-explainer-script
-description: Make an animated science explainer video for YouTube (long-form or short) end to end - a narrated script with a calm curious narrator, "you" in the scene, big numbers turned into familiar things, one analogy per mechanism, "But" turns, honest limits and a hopeful close, with a story brief and a claims sheet, then a separate storyboard, animation and voiceover, then an upload sheet that says what to place in each YouTube field (title, description, chapters, thumbnail). Use when the user asks for an explainer video or its script, a what-if science video, a "Kurzgesagt-style" or "in a nutshell" style video, to rewrite a reel script as a long video, or for a YouTube title, description, chapters or thumbnail.
+description: Make an animated science explainer video for YouTube (long-form or short) end to end - a narrated script with a calm curious narrator, "you" in the scene, big numbers turned into familiar things, one analogy per mechanism, "But" turns, honest limits and a hopeful close, with a story brief and a claims sheet, a fresh layperson reviewer agent and a Claude second opinion, then a separate storyboard, animation and voiceover, then an upload sheet that says what to place in each YouTube field (title, description, chapters, thumbnail). Use when the user asks for an explainer video or its script, a what-if science video, a "Kurzgesagt-style" or "in a nutshell" style video, to rewrite a reel script as a long video, or for a YouTube title, description, chapters or thumbnail.
 ---
 
 # Science explainer video
@@ -31,16 +31,69 @@ Record a specific source and a technique for each design pass in the brief.
 For example, study how a story raises the stakes and how a diagram changes one variable at a time.
 Use original words, art and motion. Keep channel references in production notes.
 
+### Carry feedback forward
+
+After each user comment, append one row to the brief. Read the latest rows before each rewrite.
+Keep earlier decisions unless a later comment changes them. Mark replaced decisions and explain what changed.
+Convert each correction into a test the next draft must pass. Check earlier tests again after each change.
+
+| Revision | User concern | Story decision | Test on the next cut | Result and evidence |
+|---|---|---|---|---|
+| 2 | The opening assumes context | Start with a purchase that fails | Can a stranger identify the buyer and obstacle in ten seconds? | Pending |
+
 ### Design 1 — Write the script
 
-1. Start with a decision the viewer faces. State what changes if the decision goes wrong.
+1. Assume the viewer has never read the chat, title, source or brief. Build a STAR outline before writing.
+   - **Situation.** Introduce a person, a place and an ordinary activity. Show how life usually works before explaining the disruption.
+   - **Task.** What changed? What must this person do now? Show who cares and what failure costs.
+   - **Action.** Follow one attempt at a time. Explain why it makes sense, what happens and why the next attempt follows.
+   - **Result.** Return to the opening person. Show what changed, why it worked and what remains uncertain.
+   Keep the structure in the notes. Tell a continuous story in the narration.
 2. Check claims against reliable sources. Verify numbers and comparisons. Separate observations, assumptions and predictions in the claims sheet.
 3. Arrange the points into a causal story. Give each beat an ID, a question, an explanation and a consequence.
 4. Write the full narration and dialogue. Let each consequence raise the next question. Resolve the original decision in the close.
-5. Read it aloud without pictures. Check every required point and the source map against the spoken argument.
+5. Read it aloud without pictures. Run the layperson review below before requesting approval. Check the revised argument against the brief.
 6. Without an explicit limit, let the story determine runtime. Estimate duration afterwards at about 150 spoken words per minute.
    Include time for demonstrations and pauses. The tables below are examples. Preserve depth even when a shorter hook works.
 7. Save the script for approval. Follow the approval gate in `ycm-harness:what-if-reel`. Record approval at the top before voice or video spend.
+
+### Layperson reviewer agent
+
+Spawn a separate agent with a fresh context and no inherited history. On Codex use `fork_turns="none"`.
+Give it only the material a viewer has reached. Withhold the brief, title, research, intended answer and earlier reviews.
+Ask for a retelling before suggestions. Send these requests separately. Wait for the first answer before revealing the rest.
+
+1. Send only the first ten seconds of narration at the intended pace. Ask the following.
+   > You are a passerby with no specialist knowledge. Use only what you hear. Do not use tools.
+   > Who is here? What is happening? What do you want to find out? Quote the first confusing words. Say what you had to guess.
+2. Send the actual remaining narration in order. Never substitute an outline or a summary.
+   > Retell the situation, goal, attempts and result in your own words. Why did each step follow?
+   > Where did you first lose the thread, need a definition or stop caring? Which question remains unanswered?
+3. Compare the retelling with the brief. Curiosity about the answer is welcome. Confusion about the situation needs a rewrite.
+   Repair the earliest missing link in the narration. Give a concrete example or a pause before adding another idea.
+   Remove a detour if the viewer remembers it instead of the point. Keep the context needed to understand the next step.
+4. Repeat with a new agent after substantive changes. Record the quoted gap, fix and retest in the brief.
+   Pass when a stranger can explain the problem and outcome without coaching or invented facts.
+   If agents are unavailable, label a solo read as a fallback. Never claim an independent pass for that read.
+
+### Claude second opinion
+
+Keep the layperson agent. Use Claude as a separate reviewer when available and authorized.
+For an explicit Claude request, use Claude and report any access failure. Never label a substitute review as Claude.
+Give each reviewer a separate fresh session. Keep their answers hidden from each other until both finish.
+Send Claude the same opening first. Wait for its response. Then send the full remaining narration in that session.
+Use only the intended draft. Exclude chat history, tools, secrets and private production notes.
+With Claude Code, check `claude --help`. Run outside the project with tools disabled.
+Pipe the opening and the viewer prompt to `claude -p --tools "" --session-id <new-uuid>`.
+Pipe the second prompt and remaining narration to `claude -p --tools "" --resume <same-uuid>`.
+Never resume the author's session or send the brief as an answer key.
+
+Ask Claude to separate comprehension blockers from curiosity, pacing preferences and factual concerns.
+Ask where the viewer first confuses two people, amounts, locations or times. Ask which event or term needs a reason.
+Compare both retellings against the actual story. A single credible missing step warrants investigation.
+Verify disputed facts against sources. Do not decide by vote. Preserve intentional suspense when the story answers the question.
+Record each reviewer's evidence, decision and reason in the brief. Include the affected line and the result of the fresh retest.
+Rerun the blind passes after material fixes. Keep the factual review and user approval separate.
 
 ### Design 2 — Build the storyboard
 
@@ -54,6 +107,9 @@ Show the cause in motion. Avoid repeating the narration as screen text.
 |---|---|---|---|---|---|
 | S4 / P1 / B2 | Narrator, “Try again.” | Can we spend it? | Hold balance steady → freeze account → payment stops | Highlight available funds falling to zero | Hold, then follow the unpaid order |
 
+Show the setting before cutting to a diagram. Keep the person or object visible across changes of scale.
+Let each result register before introducing a new cause. Check the actual first ten seconds with sound.
+If editing changes the meaning or pace, repeat the layperson review with the timed opening and affected sequence.
 Review the sequence without sound. Check that each change is visible and supports the spoken claim.
 Compare both designs with the brief before production. Revise both when an explanation changes.
 
@@ -80,7 +136,7 @@ This act map is for videos of 5 min or more. For a requested short (under 3 min)
 ## Voice rules
 
 - Talk to one person. Put "you" inside the scene. Use "we" for humanity. Use "I" only for a joke.
-- Mostly short sentences (8-18 words); after every few, one longer sentence that explains the cause.
+- Use plain sentences. Spend several sentences on an unfamiliar situation. Explain who acts, why and what changes. Pause for the listener.
 - Concrete verbs and bodily images for processes: heat "piles up", a panel "glows it away".
 - One technical term per idea. Define it at once, then always use the same word.
 - Calm and optimistic. Never shout, sell or panic.
@@ -88,10 +144,11 @@ This act map is for videos of 5 min or more. For a requested short (under 3 min)
 
 ## Devices
 
-- **Hook:** open on a scene, a paradox or a what-if with a deadline. Never a definition, never "In this video". Stakes and promise within 30 s.
+- **Hook.** Give the viewer a familiar foothold and one puzzle in about ten seconds. Unfold the background at a natural pace.
+  “Earth cuts off Mars” leaves the viewer guessing what stopped. Try “Imagine you run a power company on Mars. You have enough money for solar panels. Why won’t the factory on the Moon sell them to you?”
 - **Scale:** never leave a big number bare. Turn it into a familiar object, place or time. If it is beyond intuition, say so and switch to an image.
 - **Analogy:** one everyday analogy per mechanism, and it must map onto the real cause. Say where it breaks when the break matters.
-- **Turns:** open each act with the question the viewer now has, and answer it. End each act with "But" and raise the stakes 2-3 times. Use spoken signposts at seams: "Let's zoom in", "Now the hard part", "Back to...".
+- **Turns:** open each act with the question the viewer now has, and answer it. Let consequences create turns. Vary the phrasing. Use spoken signposts at seams: "Let's zoom in", "Now the hard part", "Back to...".
 - **Humour:** dry understatement after a big fact, about once a minute. Never in the sentence that carries the key mechanism. Never about real victims.
 - **Honesty:** say the simplification out loud once. Keep "we know", "we think" and "we guess" apart. Show why a tempting idea fails; it is often the best "But".
 - **Ending:** call back to the hook image, zoom out, end on agency or wonder. Keep any sign-off separate from the last story line.
@@ -201,13 +258,13 @@ Thumbnails: <path a> (<text>), <path b> (<text>)
 
 ## Checklist
 
-- [ ] The hook is a scene, paradox or clock, and the promise lands by 30 s.
+- [ ] The opening establishes a situation and a reason to keep watching. The brief records both reviews and any limits.
 - [ ] Every big number has a comparison, and the arithmetic is in the claims sheet.
 - [ ] Every mechanism has one analogy that maps onto the real cause.
 - [ ] Each act ends on a turn; stakes rise at least twice.
 - [ ] One honest limit and one failed tempting idea are in the script.
 - [ ] The last lines call back to the hook and end hopeful.
-- [ ] No sentence that neither moves the story nor sets up a visual.
+- [ ] Each passage builds context, advances the story or lets a consequence sink in. Earlier feedback tests still pass.
 - [ ] The story covers the brief. Measured timing meets any explicit limit.
 - [ ] No channel name, mascot, catchphrase or quoted line.
 - [ ] Each "why" is the real cause (argument check).
