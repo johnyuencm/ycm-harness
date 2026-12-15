@@ -41,6 +41,24 @@ Convert each correction into a test the next draft must pass. Check earlier test
 |---|---|---|---|---|
 | 2 | The opening assumes context | Start with a purchase that fails | Can a stranger identify the buyer and obstacle in ten seconds? | Pending |
 
+### Choose one story before drafting
+
+Write the intended takeaway in one sentence in the brief. Name one person, one difficult choice and one observable outcome.
+Ask what the viewer should expect after ten seconds. Give the direction early. Save the answer for the story.
+Write a short spoken pitch linking the situation, task, action and result. Read it without headings or production notes.
+If it sounds like a list of topics, rebuild the pitch before expanding it.
+
+Rank the material. Give the central claim the most time. Use supporting facts only where they change the decision.
+Group related points in one scene. A point in the brief does not earn a separate scene.
+Keep research, side cases and technical details in notes unless the audience needs them to follow the next event.
+When the user changes the focus, mark displaced examples as superseded. Never restore them merely to fill the coverage table.
+
+For each passage ask “What does the viewer want to know now?” and “Why does this answer matter to the person?”
+Remove it temporarily. If the viewer still understands the choice and its outcome, shorten it or move it to notes.
+If a listener has to guess why something happened, restore the missing context. Slow down at the hard part.
+For example, a seller needs wages by Friday. Show why the offered currency cannot pay those wages.
+A history of banking can wait. Return to Friday and show whether the workers get paid.
+
 ### Design 1 — Write the script
 
 1. Assume the viewer has never read the chat, title, source or brief. Build a STAR outline before writing.
@@ -65,15 +83,15 @@ Ask for a retelling before suggestions. Send these requests separately. Wait for
 
 1. Send only the first ten seconds of narration at the intended pace. Ask the following.
    > You are a passerby with no specialist knowledge. Use only what you hear. Do not use tools.
-   > Who is here? What is happening? What do you want to find out? Quote the first confusing words. Say what you had to guess.
+   > Who is here? What is happening? Where do you think this is going? What do you want to find out? Quote the first confusing words. Say what you had to guess.
 2. Send the actual remaining narration in order. Never substitute an outline or a summary.
-   > Retell the situation, goal, attempts and result in your own words. Why did each step follow?
+   > State the main point in one sentence. Did the story deliver what you expected? Retell the situation, goal, attempts and result. Why did each step follow?
    > Where did you first lose the thread, need a definition or stop caring? Which question remains unanswered?
 3. Compare the retelling with the brief. Curiosity about the answer is welcome. Confusion about the situation needs a rewrite.
    Repair the earliest missing link in the narration. Give a concrete example or a pause before adding another idea.
    Remove a detour if the viewer remembers it instead of the point. Keep the context needed to understand the next step.
 4. Repeat with a new agent after substantive changes. Record the quoted gap, fix and retest in the brief.
-   Pass when a stranger can explain the problem and outcome without coaching or invented facts.
+   Pass when a stranger can predict the direction and retell the central point without coaching. A complete checklist cannot overrule a confused retelling.
    If agents are unavailable, label a solo read as a fallback. Never claim an independent pass for that read.
 
 ### Claude second opinion
@@ -261,7 +279,7 @@ Thumbnails: <path a> (<text>), <path b> (<text>)
 - [ ] The opening establishes a situation and a reason to keep watching. The brief records both reviews and any limits.
 - [ ] Every big number has a comparison, and the arithmetic is in the claims sheet.
 - [ ] Every mechanism has one analogy that maps onto the real cause.
-- [ ] Each act ends on a turn; stakes rise at least twice.
+- [ ] Every turn advances the same decision. Both retellings identify the intended point or the brief explains the gap.
 - [ ] One honest limit and one failed tempting idea are in the script.
 - [ ] The last lines call back to the hook and end hopeful.
 - [ ] Each passage builds context, advances the story or lets a consequence sink in. Earlier feedback tests still pass.
