@@ -39,7 +39,7 @@ If scope grows mid-run: **stay in lite**. Tighten verify and review. Do not swit
 ## Forbidden (skill violation)
 
 - `ycm-harness` goals, phases, rituals, artifacts, smoke CLI, review CLI, checkpoints
-- Goal worktrees (`.worktrees/<goal>/`). A review seat's throwaway mutation worktree (`.worktrees/mut-*`) is allowed: the seat removes it.
+- Goal worktrees (`.worktrees/`)
 - Issue-tracker (GitHub) ticket mirroring
 - Harness ritual wiki (`project-wiki-update`), session nudge, progress/PRD/design docs “for the harness”, user-wiki `--confirm` without approval
 - Ralph / ultrawork ritual recording
@@ -104,53 +104,13 @@ Give them the worktree, diff, and phase-1 artifact paths.
   Full-harness close-out elsewhere is `ticket submit` + `verify run` with
   distinct implementer vs verifier run IDs.
 
-**Review-commit check (every round).** The seats share one checkout. A seat can
-commit a change that another seat left in the tree (harness#231). Check each
-round:
-
-- **Pin the head.** Before phase 1, make sure the tree is clean. Note the
-  reviewed head SHA: `git rev-parse HEAD`. It has 40 hex characters. Use this
-  SHA for the whole panel. Give it to each seat: the seat needs it for its
-  throwaway worktree. Make no commit and no edit of your own until the panel
-  ends. The check cannot tell you from a seat: your commit or edit fails the
-  round too.
-- **Run it.** After the seats of a round return (each phase-1 round, and phase
-  2), run
-  `node <this skill dir>/review-commit-check.mjs --base <reviewed head SHA>`.
-  Pass the full SHA. A branch name, `HEAD` or a short SHA exits 2, because a
-  moving ref hides every bad commit.
-- **Seats in their own worktrees.** A seat that works in its own worktree on its
-  own branch makes commits that the shared checkout does not show. Each such seat
-  ends its final report with one line:
-  `worktree: <path>, branch: <name>, head: <sha>`. Run the check for each seat
-  worktree, with the reported path:
-  `node <this skill dir>/review-commit-check.mjs --base <reviewed head SHA> --repo <seat worktree path>`.
-  A seat that pushed its branch from another machine has no path here: fetch the
-  branch, then add `--head <fetched branch>` instead of `--repo`. After the check
-  passes, take only the review file from the reported head:
-  `git checkout <head> -- <review file>`.
-- **What it reads.** The script reports the paths of each commit after the
-  reviewed head. A rename counts both names. By hand,
-  `git show --stat --no-renames <sha>` shows the same paths. The script also
-  reads tracked files with an uncommitted change. Every path must be a review
-  path: `artifacts/review-*.md`, `artifacts/reviews/**` or `docs/reviews/**`. A
-  review path must stay a plain file (mode 100644): a symlink, an executable
-  file or a submodule fails. A merge commit fails too. So does a rewritten
-  history: the reviewed head must stay an ancestor of HEAD.
-- **Read the result.** Exit 0: the round stands. Any other exit: the round
-  FAILS. Do not count its PASS verdicts. The failure is an actionable high
-  finding: run the fix-loop in step 4. An exit 0 with `checked 0 commits` read
-  no seat commit: a seat that worked in its own worktree needs `--repo`, so run
-  the check again with that path.
-
 ### 4. Fix-loop
 
-If review has actionable high findings, or the review-commit check fails:
+If review has actionable high findings:
 
 Reviewers are read-only, so their reports often end with "blocked: I may not edit" or ask for an override. That is the normal handback, not a user decision: send every finding (high and medium, plus any repro script the reviewer left) to one implementer, and require the repro to print FIXED and a matching test per finding.
 
-1. Dispatch implementer to fix. After a failed check, it runs the commands
-   under "Fix, in this order" in the failure output, then makes a new commit.
+1. Dispatch implementer to fix
 2. Re-verify
 3. Restart the two-phase panel (phase 1 first; `user_advocate` last)
 
@@ -194,8 +154,6 @@ Do **not** skip because the task was “small”. Do **not** run `session nudge`
 
 Short user report: what shipped, verify command + result, review PASS/FAIL, architecture candidates **implemented** plus **Top recommendation**, **wiki page id/path**, leftovers if any
 
-Write it in ASD-STE100 Simplified Technical English. If the run changed structure or flow, add one plain-text box-and-arrow diagram of the change in a code block. The chat cannot render Mermaid. Use Mermaid only inside HTML pages or `.md` files.
-
 ## Done bar
 
 Claim done only when **all** hold:
@@ -203,7 +161,6 @@ Claim done only when **all** hold:
 - [ ] Implementer finished; orchestrator did not author product code
 - [ ] Real verify command(s) passed (evidence: command + exit)
 - [ ] Fresh review panel returned PASS (or only deferred low noise explicitly named)
-- [ ] `review-commit-check.mjs` exited 0 after the final panel run
 - [ ] Git working tree clean; commits pushed when the environment expects push
 - [ ] **`finish-architecture.md`** ran: HTML report path noted; **every** spec-backed candidate implemented (or named leftover); review recommendations under Leftovers; re-verify passed; Top recommendation in user report
 - [ ] **`$llm-wiki` run record** upserted (page id + log entry); path noted in user report
