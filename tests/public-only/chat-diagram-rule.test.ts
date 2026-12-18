@@ -28,6 +28,7 @@ const CHAT_RULE_FILES = [
   "plugin/skills/explainer/SKILL.md",
   "plugin/skills/plan-and-advance/SKILL.md",
   "plugin/skills/run-technical-design-discussion/SKILL.md",
+  "plugin/skills/ycm-harness-work-lite/SKILL.md",
   "plugin/scripts/ste-reminder-hook.mjs",
 ];
 

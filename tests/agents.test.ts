@@ -16,11 +16,10 @@ const EXPECTED_AGENTS = [
   "explore-risks.md",
 ] as const;
 
-const RETIRED_AGENTS = [
-  "combined_reviewer.md",
-  "spec_reviewer.md",
-  "uiux.md",
-] as const;
+// The one retired-agents list that ships with the plugin.
+const RETIRED_AGENTS = JSON.parse(
+  await fs.readFile(path.join(repo, "plugin", "config", "retired-agents.json"), "utf8"),
+) as string[];
 
 function frontmatter(content: string): Record<string, string> {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -82,5 +81,9 @@ test("plugin ships specialist harness agents with Cursor frontmatter", async () 
   assert.match(ua, /Shneiderman/);
   assert.match(ua, /last/);
   const uaMeta = frontmatter(ua);
-  assert.notEqual(uaMeta.model, "kimi-k3-high");
+  // Owner uses Claude models only: a pinned model must be a Claude alias or ID.
+  if (uaMeta.model) assert.match(String(uaMeta.model), /^(inherit|haiku|sonnet|opus|fable|claude-)/);
+  for (const body of [pm, tl, ua]) {
+    assert.match(body, /\$hard-problem-solving/);
+  }
 });

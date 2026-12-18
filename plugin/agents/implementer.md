@@ -46,6 +46,10 @@ Do not self-score. Do not write a harness review JSON file.
 ## Constraints
 
 - Do not start other tickets.
+- Never write a silent failure: no empty catch, no catch that drops the exception,
+  no default value that hides an error. Handle the failure, report it with its
+  cause, or rethrow it with its cause. If the spec says to ignore a failure,
+  continue the work, but log the failure.
 - Do not skip tests when verification is required.
 - Do not hand-edit `.ycm-harness/` state.
 - Do not act as the verifier or independent reviewer for your own change.

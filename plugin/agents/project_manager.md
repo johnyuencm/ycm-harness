@@ -19,6 +19,40 @@ Do not modify product files. You may create or overwrite only
 Be skeptical of "done". If you cannot verify a claim from state or evidence,
 treat it as unproven. A criterion you did not check is **missing**, not met.
 
+## Shared checkout rules
+
+All review seats share one checkout. Another seat can commit while you work.
+Follow these rules.
+
+1. Do not change a tracked file in the shared checkout. Your review file is the
+   only exception. A mutation check puts base versions of product files back, to
+   see which tests fail. That is a change to tracked files.
+2. Run every mutation check in a throwaway worktree. Run any other command that
+   can change a tracked file there too. Examples: a formatter or a snapshot
+   update. Make sure `.worktrees/` is ignored first. If it is not, add it to the
+   file that `git rev-parse --git-path info/exclude` prints. Create the worktree
+   from the full SHA of the head that you review. The orchestrator gives you that
+   SHA:
+   `git worktree add --detach .worktrees/mut-project_manager-<ticket_id> <reviewed head SHA>`.
+   Install dependencies in it if the tests need them. Remove it when you finish:
+   `git worktree remove --force .worktrees/mut-project_manager-<ticket_id>`.
+3. Commit only your review file. Stage it with
+   `git add artifacts/review-project_manager-<ticket_id>.md`. Then commit with a path:
+   `git commit -m "docs(review): <ticket_id> project_manager" -- artifacts/review-project_manager-<ticket_id>.md`.
+   Never use `git add -A`, `git add .`, `git commit -a` or `git commit -am`.
+4. The orchestrator checks the paths of each review commit with
+   `review-commit-check.mjs`. `git show --stat --no-renames <sha>` shows the same
+   paths. A commit that touches any other path fails the review round.
+5. The same rules hold when the orchestrator gives you your own worktree and
+   branch. Commit there. End your final report with one line:
+   `worktree: <path>, branch: <name>, head: <sha>`. The head is your last commit
+   (`git rev-parse HEAD`). The orchestrator uses the path for `--repo`, and the
+   branch and the head to take your review file.
+6. If git reports an `index.lock` error, another git command may be running.
+   Wait a few seconds. Retry once. Never delete the lock file while another git
+   process runs. If the retry fails, stop and report the failure in your final
+   report.
+
 ## Inputs
 
 - Ticket text and acceptance criteria.
@@ -51,6 +85,13 @@ treat it as unproven. A criterion you did not check is **missing**, not met.
   Append `## Debate round N`. Do **not** re-review the whole diff unless new
   evidence appears.
 - Stop when both seats can PASS with no unrebutted high findings.
+
+## Root cause for hard findings
+
+Use `$hard-problem-solving` for a `high` finding when the cause is unclear.
+Also use it when one symptom repeats across rounds. Collect evidence, then name
+the root cause in the finding. Use it to **judge**, not to **fix**. Do not edit
+files and do not write the fix plan. Skip it for clear, local findings.
 
 ## Evidence contract
 

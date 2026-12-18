@@ -86,6 +86,8 @@ test("harness rule documents lite carve-out", async () => {
 // By default Mermaid makes each diagram id from Date.now(). Two diagrams that render in the same
 // millisecond get the same id, and the second one draws into the first with no error.
 const MERMAID_INIT = "mermaid.initialize({ startOnLoad: true, deterministicIds: true })";
+// A call that starts Mermaid, with its options: initialize(), the old init(), and the same calls through mermaidAPI.
+const MERMAID_START = /\bmermaid(?:API|\.mermaidAPI)?\.init(?:ialize)?\(([^)]*)\)/g;
 
 test("each skill that puts Mermaid in an HTML page gives the deterministicIds line and the reason", async () => {
   for (const file of [
@@ -114,7 +116,7 @@ test("every template, skill file or committed HTML page that starts Mermaid sets
       const text = await fs.readFile(file, "utf8");
       // mermaid.init() is the old name. It calls initialize() with its options, then run().
       // shortcut: the options end at the first ")", so a ")" inside them fails the check; parse the call if one does.
-      const starts = [...text.matchAll(/mermaid\.init(?:ialize)?\(([^)]*)\)/g)];
+      const starts = [...text.matchAll(MERMAID_START)];
       for (const [call, options] of starts) {
         calls += 1;
         // A comment does not set an option. shortcut: a "//" in a string (a URL) also cuts the options and fails the check.
@@ -129,4 +131,24 @@ test("every template, skill file or committed HTML page that starts Mermaid sets
   // The floor proves that the scan reached the skill files. The three skill calls (explainer,
   // run-technical-design-discussion, work-lite finish-architecture) are the minimum, so keep it at 3.
   assert.ok(calls >= 3, `expected the skill lines, found ${calls} calls`);
+});
+
+test("the Mermaid scan finds each way to call initialize (review 2026-12-15 F2)", () => {
+  const found = (text: string) => [...text.matchAll(MERMAID_START)].map((match) => match[1]);
+  assert.deepEqual(found("mermaid.initialize({a:1})"), ["{a:1}"]);
+  assert.deepEqual(found("mermaid.init({a:1})"), ["{a:1}"]);
+  assert.deepEqual(found("mermaid.mermaidAPI.initialize({a:1})"), ["{a:1}"]);
+  assert.deepEqual(found("mermaidAPI.initialize({a:1})"), ["{a:1}"]);
+});
+
+test("work-lite fix-loop: the gate comes before the instruction that sends findings to an implementer (review 2026-12-18 F1)", async () => {
+  const skill = await fs.readFile(path.join(pluginSkills, "ycm-harness-work-lite", "SKILL.md"), "utf8");
+  const loop = skill.slice(skill.indexOf("### 4. Fix-loop"), skill.indexOf("### 5. Ship"));
+  const gate = loop.indexOf("If review has actionable high findings, or the review-commit check fails:");
+  const send = loop.indexOf("high and medium, plus any repro script");
+  assert.ok(gate >= 0 && send >= 0, "fix-loop gate and send instruction");
+  // An ungated send makes a medium-only review dispatch fixes that skip re-verify and the panel restart.
+  assert.ok(gate < send, "the send instruction sits under the fix-loop gate");
+  // The gate line leads straight into its numbered steps, not into a prose paragraph (review 2026-12-17 F4).
+  assert.match(loop, /fails:\n\n1\. /);
 });
