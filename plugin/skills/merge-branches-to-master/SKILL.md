@@ -13,7 +13,7 @@ Merge intent and ancestry, not timestamps. Preserve every uncommitted change, in
 
 **Never merge an unreviewed pull request.** When a tip is a pull request, run the [pull request review gate](#pull-request-review-gate) before you integrate it.
 
-**No named tips means every branch.** When the user names no tips, the scope is every local and remote branch that is not in `master`, not only the open pull requests. A branch without a pull request gets the same review gate. Skip a branch only with a recorded reason (see [Scope](#scope)).
+**No named tips means every branch.** When the user names no tips, the scope is every local and remote branch that is not in `master`, not only the open pull requests. A branch without a pull request gets a full `review-past-commits` run before the merge (see [Branch review gate](#branch-review-gate)). Skip a branch only with a recorded reason (see [Scope](#scope)).
 
 **The run ends after publish and cleanup.** After the completion gate, promote the merged work to the public mirror when the repository has one, and remove the clean worktrees of merged branches (see [Publish and clean up](#publish-and-clean-up)).
 
@@ -37,7 +37,7 @@ Merge intent and ancestry, not timestamps. Preserve every uncommitted change, in
    - stale or regressive work: preserve it in place and exclude it;
    - uncertain ownership: preserve and report it, never silently commit it.
 7. Predict each unique merge with `git merge-tree` and compare both sides from their merge base. For overlapping functions, inspect callers, tests, blame, and commit intent. Combine valid contracts; never choose `ours` or `theirs` wholesale merely because one commit is newer.
-8. **Pull request review gate** (required for every pull request — see below). Do not integrate a pull request until its gate passes. Apply the same gate to every branch that you merge without a pull request, records included: pin its tip SHA, review it independently, and commit the review file as `review-branch-<name>-<short-sha>.md` (replace each `/` in the name with `-`).
+8. **Review gates.** Run the [pull request review gate](#pull-request-review-gate) for every pull request, and the [branch review gate](#branch-review-gate) for every branch without one. Do not integrate a tip until its gate passes.
 9. **Pre-merge contract audit** (required — see below). Record the intended contracts you must preserve.
 10. Integrate in a clean temporary worktree when `master` is dirty or risk is broad. Otherwise merge directly on `master`. Merge the most comprehensive descendant first, then remaining independent feature branches, then documentation/configuration branches.
 11. Use explicit merge commits when preserving branch provenance matters. Follow the repository's commit protocol. Push `master` after the completion gate passes. When branch protection refuses a direct push, open a pull request for the merge instead; the run continues when that pull request merges. Do not delete branches unless the user asks.
@@ -57,12 +57,23 @@ Leave out branches that automation builds from `master` (for example `release`, 
 
 | Class | Test | Action |
 |-------|------|--------|
-| Contained | For each file that the tip changes from its merge base (`git diff --name-only --no-renames $(git merge-base master <tip>) <tip>`, so a rename lists both paths), the file is byte-equal in `master`: `git diff --quiet master <tip> -- <files>` exits 0. Do not use `git cherry` alone: it skips merge commits and reverted picks. | Do not merge. Record the evidence. |
-| Superseded | A merged change replaces it (for example a closed pull request whose work landed in a later one), or the contract audit marks it regressing | Do not merge. Record the replacing commit or pull request. Open an issue in this repository for any unique work that is still wanted. |
-| Records | Only adds review, report or run-record files that `master` does not have | Review gate (secrets, personal data, claims that do not match the repository), then merge. |
-| Work | Code, skills, docs, tests, CI or configuration | Review gate, contract audit, then merge. |
+| Contained | For each file that the tip changes from its merge base (`git diff --name-only --no-renames $(git merge-base master <tip>) <tip>`, so a rename lists both paths), the file is byte-equal in `master`: `git diff --quiet master <tip> -- <files>` exits 0. Do not use `git cherry` alone: it skips merge commits and reverted picks. | Branch review gate, then merge it, so that ancestry shows it. The tree does not change. Record the evidence. |
+| Superseded | A merged change replaces it (for example a closed pull request whose work landed in a later one), or the contract audit marks it regressing | Branch review gate. Do not merge without the user's go. Give the user the review verdict and the replacing commit or pull request. Open an issue in this repository for any unique work that is still wanted. |
+| Records | Only adds review, report or run-record files that `master` does not have | Branch review gate, then merge. |
+| Work | Code, skills, docs, tests, CI or configuration | Branch review gate, contract audit, then merge. |
 
 A branch that you cannot classify from the evidence is a question for the user. Ask, and do not merge it.
+
+## Branch review gate
+
+Apply this gate to every branch in scope that has no open pull request, also a branch whose pull request closed without a merge. A quick local read is not enough.
+
+1. Pin the range: `<base> = git merge-base master <tip>` and the full tip id.
+2. Invoke `review-past-commits` over `<base>..<tip>` and follow it fully: intent ledger, the review questions, the project's checks, the second independent reviewer, and the committed report. Several branches can share one run and one report, but each branch keeps its own range, its own findings and its own verdict.
+3. Merge only when the branch's verdict has no unresolved CRITICAL or HIGH finding and the tip is still the reviewed id. Open an issue for each MEDIUM or LOW finding that you do not fix.
+   - A CRITICAL or HIGH finding: fix it with a new commit on the branch when you may push it, then run this gate again on the new tip. The second reviewer of that run must not be the author of the fix commits. Otherwise do not merge, open an issue, and report the branch as waiting on the user.
+   - A contained branch: note the `master` id before the merge, merge with `--no-ff`, then `git diff --quiet <master id before> HEAD` must exit 0. If the tree changed, undo the merge and treat the branch as work.
+4. Name the report path and the reviewed tip id in the run record and in the merge commit message.
 
 ## Pull request review gate
 
@@ -151,7 +162,7 @@ git status --short --branch
 
 Also run `git merge-base --is-ancestor <tip> master` for every requested local and remote tip and scan for conflict markers. A clean ancestry audit is mandatory even when Git reported no conflicts. A green ancestry audit **does not** waive the corruption audit.
 
-A branch in scope passes this gate when it is an ancestor of `master`, or when the run record gives its class (contained, superseded or automation) with the evidence. `git branch --all --no-merged master` may list only those recorded branches.
+A branch in scope passes this gate when it is an ancestor of `master`, or when the run record gives its class with the evidence: automation, or superseded with the user's decision not to merge it. A contained branch must be merged. A superseded branch that still waits for the user's go does not pass: the run is not done. `git branch --all --no-merged master` may list only the recorded automation and superseded branches.
 
 ## Publish and clean up
 
@@ -172,7 +183,7 @@ Do these steps after the completion gate passes and `master` is pushed.
 State:
 
 - merge and follow-up commit IDs (including corruption-repair commits);
-- for each pull request: the reviewed SHA, the review verdict, the committed review path, the check results, and the fixed or open findings;
+- for each pull request and each branch without one: the reviewed SHA, the review verdict, the committed review path, the check results, and the fixed or open findings;
 - which branches were already ancestors of `master`;
 - every conflict or semantic overlap and why the chosen behavior is current;
 - **contract audit**: what was preserved, what almost regressed, what was repaired;
@@ -180,7 +191,7 @@ State:
 - exact verification results, warnings, and device/external gaps;
 - whether `master` was pushed and how far it is ahead of its remote;
 - for each branch in scope: its class (contained, superseded, automation, records, work) and the reason when it was not merged;
-- each branch that waits on the user (no class from the evidence, or a review that failed and stopped), with the question. The run is not done while one waits;
+- each branch that waits on the user (no class from the evidence, a review that failed and stopped, or a superseded branch without the user's decision), with the question. The run is not done while one waits;
 - the mirror promote: the mirror commit, or why it did not run;
 - the worktrees that were removed, and the dirty ones that were kept.
 
@@ -188,6 +199,7 @@ State:
 
 - Merging only the open pull requests when the user named no tips, and leaving other unmerged branches without a recorded reason.
 - Ending the run with merged public work missing from the mirror, or with clean merged worktrees left in place.
+- Merging a branch without a pull request before a `review-past-commits` run over its range.
 - Merging a pull request because its checks are green, without an independent review.
 - Reviewing one head SHA and merging a newer one.
 - The author reviewing their own pull request, or `gh pr merge --admin` past branch protection.
@@ -195,7 +207,7 @@ State:
 - “Take the newest file” without tracing behavior.
 - Treating uncommitted changes as branch history.
 - Running `checkout`, `stash`, `reset`, or cleanup in a dirty linked worktree.
-- Claiming completion without proving all requested tips are ancestors of `master`, or recorded as contained, superseded or automation.
+- Claiming completion without proving all requested tips are ancestors of `master`, or recorded as automation, or as superseded with the user's decision.
 - Taking `ours`/`theirs` on install/packaging/skill trees without a contract audit.
 - Declaring success when docs describe one ownership model and install still ships the opposite.
 - Keeping a merge that deletes resolve/audit/sync helpers “because tests still pass.”
