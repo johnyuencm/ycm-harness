@@ -1,11 +1,22 @@
 ---
 name: science-explainer-script
-description: Make an animated science explainer video for YouTube (long-form or short) end to end - a narrated script with a calm curious narrator, "you" in the scene, big numbers turned into familiar things, one analogy per mechanism, "But" turns, honest limits and a hopeful close, with a story brief and a claims sheet, a fresh layperson reviewer agent and a Claude second opinion, then a separate storyboard, animation and voiceover, then an upload sheet that says what to place in each YouTube field (title, description, chapters, thumbnail). Use when the user asks for an explainer video or its script, a what-if science video, a "Kurzgesagt-style" or "in a nutshell" style video, to rewrite a reel script as a long video, or for a YouTube title, description, chapters or thumbnail.
+description: Create, render and verify an animated science explainer MP4 from an idea, reference video or revision request. Use for narrated YouTube explainers, shorts, what-if stories, Kurzgesagt-style videos, scripts, storyboards, viewer reviews and upload materials. For video requests, deliver the playable video with captions and editable source. Respect requests for script only or approval before rendering.
 ---
 
 # Science explainer video
 
-Make a video that a curious viewer can follow by ear alone, while the art carries scale, motion and the jokes. The core is the script: get the argument and the style right first. The render and the upload sheet come after the user approves the script. The style learns from the genre of fully drawn science explainers. Never name, quote or copy any channel in the output: no channel name, mascots, catchphrases, logo or sign-off.
+Start by identifying the requested deliverable.
+
+- **Make, simplify or regenerate a video.** Produce a playable MP4 in this run. Treat feedback on an active video as a revision unless the user asks only for discussion.
+  Save the brief, narration and storyboard as working files. Continue through voice, animation, final render, playback checks and delivery.
+- **Script, storyboard, review or upload materials only.** Deliver just the requested work. A review alone never triggers a new render.
+- **User requests approval first.** Save the requested draft and wait at that checkpoint. Resume from the saved work after approval.
+
+A video request authorizes a local draft. Never invent script approval or require a second confirmation for a free local render.
+Keep paid services, voice cloning, external transfers and publication within the user's explicit permissions.
+When a service is unavailable or unauthorized, try an offline alternative. Report any real blocker and the exact unfinished step.
+
+Tell a story that a stranger can follow by ear. Draw original art. Keep channel names, quotations, logos and mascots out of the film.
 
 Full evidence, sources and more examples: `references/style-research.md`. Read it the first time in a session.
 
@@ -56,8 +67,20 @@ When the user changes the focus, mark displaced examples as superseded. Never re
 For each passage ask “What does the viewer want to know now?” and “Why does this answer matter to the person?”
 Remove it temporarily. If the viewer still understands the choice and its outcome, shorten it or move it to notes.
 If a listener has to guess why something happened, restore the missing context. Slow down at the hard part.
-For example, a seller needs wages by Friday. Show why the offered currency cannot pay those wages.
-A history of banking can wait. Return to Friday and show whether the workers get paid.
+For example, a seller wants to know if a customer’s money is good. Show what the seller can get for it.
+
+### Pick a presentation that makes the point visible
+
+Start with the simplest decision a stranger can make. Give the viewer a role and a reason to care within ten seconds.
+When asked for examples, inspect relevant work across the requested platforms. Distinguish playback from descriptions and reporting.
+Choose a technique for this audience. Record why it helps and what you dropped. Do not assume a channel style is the answer.
+
+For an abstract idea, try one narrator and one familiar object. Change one property at a time.
+For example, offer the viewer a fictional banknote. Turn it over to reveal the promise. Ask whether the bank can keep it.
+Pair ten notes with ten matching assets. Remove one asset. Hold the empty space so the viewer spots the problem.
+Return to the same note and let the viewer decide. Keep the unit, position and color consistent across comparisons.
+When a hidden debt changes the answer, draw extra claims against the same assets. A small label alone can leave the opposite impression.
+Use a character only when their choice drives the explanation. Cut technical detours that interrupt the choice.
 
 ### Design 1 — Write the script
 
@@ -70,10 +93,10 @@ A history of banking can wait. Return to Friday and show whether the workers get
 2. Check claims against reliable sources. Verify numbers and comparisons. Separate observations, assumptions and predictions in the claims sheet.
 3. Arrange the points into a causal story. Give each beat an ID, a question, an explanation and a consequence.
 4. Write the full narration and dialogue. Let each consequence raise the next question. Resolve the original decision in the close.
-5. Read it aloud without pictures. Run the layperson review below before requesting approval. Check the revised argument against the brief.
+5. Read it aloud without pictures. Run the layperson review below. Check the revised argument against the brief.
 6. Without an explicit limit, let the story determine runtime. Estimate duration afterwards at about 150 spoken words per minute.
    Include time for demonstrations and pauses. The tables below are examples. Preserve depth even when a shorter hook works.
-7. Save the script for approval. Follow the approval gate in `ycm-harness:what-if-reel`. Record approval at the top before voice or video spend.
+7. Save the script and claims. For a video, continue directly to the storyboard unless the user requested a checkpoint.
 
 ### Layperson reviewer agent
 
@@ -111,7 +134,7 @@ Ask where the viewer first confuses two people, amounts, locations or times. Ask
 Compare both retellings against the actual story. A single credible missing step warrants investigation.
 Verify disputed facts against sources. Do not decide by vote. Preserve intentional suspense when the story answers the question.
 Record each reviewer's evidence, decision and reason in the brief. Include the affected line and the result of the fresh retest.
-Rerun the blind passes after material fixes. Keep the factual review and user approval separate.
+Rerun the blind passes after material fixes. Review facts separately. Reviewer feedback never grants permission to publish.
 
 ### Design 2 — Build the storyboard
 
@@ -133,8 +156,8 @@ Compare both designs with the brief before production. Revise both when an expla
 
 ### Produce and verify
 
-Combine the approved script and storyboard in the builder. Follow “Make the video” below.
-Verify the finished cut against the brief before preparing the upload sheet.
+Combine the revised script and storyboard in the renderer. Execute “Make the video” below.
+Verify the finished cut against the brief. Map required points to actual timestamps. Prepare the upload sheet for YouTube requests.
 
 ## Structure
 
@@ -149,7 +172,7 @@ Hook, promise, simple model, "But", fix, bigger "But", best answer, honest limit
 | Best answer + honest limit | 3:40-4:30 | 5:45-9:15 | Combine; what it cannot do and why; a tempting idea that fails |
 | Close | 4:30-5:00 | 9:15-10:00 | Callback to the hook image; zoom out; hopeful last line |
 
-This act map is for videos of 5 min or more. For a requested short (under 3 min), write with the story structure of `ycm-harness:what-if-reel`, and keep the voice rules and devices below.
+Use the table as a pacing example. For a requested short, borrow only the story structure from `ycm-harness:what-if-reel`. Keep the delivery rules above.
 
 ## Voice rules
 
@@ -163,7 +186,7 @@ This act map is for videos of 5 min or more. For a requested short (under 3 min)
 ## Devices
 
 - **Hook.** Give the viewer a familiar foothold and one puzzle in about ten seconds. Unfold the background at a natural pace.
-  “Earth cuts off Mars” leaves the viewer guessing what stopped. Try “Imagine you run a power company on Mars. You have enough money for solar panels. Why won’t the factory on the Moon sell them to you?”
+  “Earth cuts off Mars” leaves the viewer guessing what stopped. Try “Imagine someone offers you a hundred Martian dollars. Would you take them here on Earth? Turn the bill over.”
 - **Scale:** never leave a big number bare. Turn it into a familiar object, place or time. If it is beyond intuition, say so and switch to an image.
 - **Analogy:** one everyday analogy per mechanism, and it must map onto the real cause. Say where it breaks when the break matters.
 - **Turns:** open each act with the question the viewer now has, and answer it. Let consequences create turns. Vary the phrasing. Use spoken signposts at seams: "Let's zoom in", "Now the hard part", "Back to...".
@@ -186,7 +209,7 @@ The genre uses one narrator. When the user wants characters, keep the narrator f
 ## Output format
 
 ```markdown
-# <Title> (draft <date>, awaiting approval)
+# <Title> (draft <date>)
 Question: <one line>. Length: <min> min, <words> words. Cast: NARRATOR (+ characters).
 
 ## B1. <Beat name> (<point IDs>)
@@ -201,29 +224,54 @@ MAYA: <text>
 
 ## Make the video
 
-Pick the builder by shape. Do not build a new one.
+Use the delivery rules at the top of this skill. Borrow rendering code from other skills without importing their script or pilot approval steps.
 
-| Video | Builder |
-|---|---|
-| Vertical, short, characters and captions | `ycm-harness:what-if-reel` |
-| Landscape, long, teaching depth | `ycm-harness:study-explainer-video` |
+1. **Find a working path.** Inspect project instructions, prior run notes, output and audit folders, source archives, voice assets and render logs.
+   Check which commands actually succeeded. Keep the reference and older cuts intact unless the user requests cleanup.
+   Work in a separate folder with a distinct output name. Use project conventions for tracked source and ignored media.
+2. **Choose the renderer.** Reuse a working project renderer first. For HyperFrames, use the sibling `study-explainer-video/scripts/lib.mjs` and `study-explainer-video/templates/story.mjs` for landscape.
+   For vertical video, use the art and layout helpers in `what-if-reel/templates/stories.mjs`.
+   If HyperFrames cannot run, use Canvas or SVG frames and FFmpeg. Do not let a missing builder end the video task.
+3. **Prepare sound.** Use an authorized voice. For offline work, use local Piper with an installed model or the platform voice.
+   Generate separate clips per sentence or beat. Listen to a sample. Measure each clip including pauses.
+   Write `schedule.json` with shot ID, narration, start and end in seconds, visual action and cue times.
+   Build SRT captions from the same timing. Disclose estimates. Keep music below speech.
+4. **Animate.** Reuse art and draw each state from the shot time. Match the visible change to the spoken cue.
+   Render a short pilot including the opening and the hardest comparison. Inspect with sound, fix problems and continue to the full film.
+   With the landscape template, adapt the beats and art, run `node story.mjs`, then run the HyperFrames check and render commands.
+   With Canvas, stream RGBA frames to FFmpeg or write numbered PNGs. For 1080p at 24 fps, draw 1920 × 1080 frames.
+   For numbered frames starting at zero, use the following example with your actual names and frame rate.
 
-Both render HTML with the `hyperframes` skill.
+```sh
+ffmpeg -framerate 24 -start_number 0 -i frames/%06d.png -i mix.wav -i captions.srt -map 0:v:0 -map 1:a:0 -map 2:s:0 -c:v libx264 -pix_fmt yuv420p -c:a aac -c:s mov_text -movflags +faststart film.mp4
+ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,duration,nb_frames -of json film.mp4
+ffmpeg -v error -xerror -i film.mp4 -map 0:v:0 -map 0:a:0 -f null -
+```
 
-- Use the builder’s existing components for art, labels, camera, animation, captions and sound.
-- Link shot IDs to script beats in the schedule. Record each speaker separately when the script uses multiple voices.
-- Measure the voice tracks. Anchor each reveal to its spoken cue. Leave time to read and compare before the next cut.
-- Render a preview. Check the opening, key action and result of each shot with sound. Check speaker changes and caption timing.
-- Watch the final cut. Fill in actual times in the brief. Confirm each required point has a spoken explanation and a visible payoff.
-  If either is missing, fix the affected components and render again. Recheck the conclusion against the original question.
-- Voice: use the free voice first. Use a paid voice only after the user approves the cost.
-- Run the builder's check. Then look at the end frame of every new or changed shot. Fix text that runs past its box and labels that touch the captions.
-- A one-word script change still needs a new render. Record which render the user already uploaded, and the spoken differences from the final one.
-- Get a fresh-context review of the facts and the argument before you publish. Fix what it finds, then render again.
+5. **Check the actual file.** Wait for encoding to finish. Check the exit status, streams, dimensions and duration against the schedule.
+   Decode the whole video and audio. Listen to the opening and ending. Check the action and result of every shot.
+   Check labels, counts, narration, cuts and caption clearance. Fill in final times in the brief. State what you sampled.
+   If an edit changes speech, regenerate the affected audio, schedule, captions and render. Repeat the checks.
+
+### Blind review of the finished video
+
+Use a new layperson agent with no script history. If requested, use Astra. Give only the finished MP4 and a neutral task.
+Ask for a reaction after the first ten seconds before continuing. Then have the reviewer listen through the end and inspect visuals throughout.
+Ask what stuck, when attention first dipped, whether the ending paid off and which single change would help most.
+Request timestamps, sampling details and any sound or visual issue. Compare the retelling with the intended takeaway.
+When producing a film, fix material misunderstandings and recheck the affected sequence. For review-only requests, report findings without edits.
+If playback or delegation is unavailable, disclose that limit. A script review alone cannot verify a film.
+
+### Deliver
+
+Lead with the playable MP4 link and duration. Include the SRT, shot preview and editable source or archive.
+Include render commands, dependencies, schedule and reusable audio where permitted. Exclude secrets, virtual environments and unrelated drafts.
+Verify the links and archive contents. Report any missing checks. Keep upload preparation separate from publication.
+For YouTube, prepare the upload sheet below. For other destinations, skip it unless requested.
 
 ## Upload sheet (last step)
 
-Write a paste-ready file next to the script, for example `<script>-youtube.md`, and commit it. Give the same text in chat. Fill each YouTube field:
+Save a paste-ready file beside the script and link it. Follow the project commit rules. Fill each YouTube field.
 
 | Field | What to place | Rules |
 |---|---|---|
@@ -286,4 +334,5 @@ Thumbnails: <path a> (<text>), <path b> (<text>)
 - [ ] The story covers the brief. Measured timing meets any explicit limit.
 - [ ] No channel name, mascot, catchphrase or quoted line.
 - [ ] Each "why" is the real cause (argument check).
-- [ ] After the render: chapters pass `<this skill dir>/scripts/chapters.mjs`, the thumbnail is under 2 MB, and the upload sheet is committed.
+- [ ] For video requests, the delivered MP4 plays with narration. Captions, preview, source and final viewer findings are available or limits are explicit.
+- [ ] For YouTube, chapters pass `<this skill dir>/scripts/chapters.mjs`, the thumbnail is under 2 MB, and the upload sheet is committed.
