@@ -59,9 +59,15 @@ sources: issues  ─┐
 4. **Project backlog:** unless `issues-only` or `prs-only`, for each owner run `gh project list --owner <owner> --format json`, then `gh project item-list <N> --owner <owner> --format json --limit 500`. Keep items whose Status is not Done or Closed. Read the `Priority`, `Status`, `Size` and iteration fields when present. A Project item that points at an issue or PR merges with that issue or PR (one entry, fields combined). A draft item becomes its own `kind: implement` entry.
 5. Fetch `number`, `title`, `body`, `labels`, `assignees`, `createdAt`, `updatedAt`, `issue_dependencies_summary`; for PRs also `isDraft`, `reviewDecision`, `additions`, `deletions`.
 6. **Drop:** `ready-for-human`; `wontfix`; assigned to someone else (unless overruled); open issue blockers.
-7. **PR frontier filter (never skip).** Select PR review targets with `node <this skill dir>/frontier.mjs --repo OWNER/REPO --records-dir <checkout of the default branch>`. It reads `record-globs.json` next to it, and applies two rules:
-   - **Record PR:** a PR whose changed files ALL match `record-globs.json` is a record PR. Classify by changed files, never by branch name (`claude/pull-tickets-run-*` is also used for real work). Record PRs are never `kind: review`. List them for merge ordering only. A PR that mixes one work file (for example an executable `artifacts/verify-*.sh`) with records is a work PR and gets a normal review.
-   - **Recorded tip:** skip a PR whose head SHA already has a record (merged records in `--records-dir`, plus the records of open record PRs). An unchanged tip is never re-reviewed.
+7. **PR frontier filter (never skip).** Select PR review targets with `node <this skill dir>/frontier.mjs --repo OWNER/REPO --records-dir <checkout of the default branch>`. It reads `record-globs.json` next to it, and applies these rules:
+   - **Record PR:** a PR whose changed files ALL match `recordGlobs` in `record-globs.json` is a record PR. Your own PR is also a record PR when its changed files ALL match `recordedTailGlobs` and have a file type in `recordedTailTypes`. A script there (for example `docs/reviews/fix.sh`) makes it a work PR. Classify by changed files, never by branch name (`claude/pull-tickets-run-*` is also used for real work). Record PRs are never `kind: review`. List them for merge ordering only. A PR that mixes one work file (for example an executable `artifacts/verify-*.sh`) with records is a work PR and gets a normal review.
+   - **Recorded tip:** skip a PR whose head SHA already has a record (merged records in `--records-dir`, plus the records of your own open record PRs). An unchanged tip is never re-reviewed. `--records-dir` reads only review records: a `*.md` file that matches `reviewRecordGlobs` in `record-globs.json`, the same rule as for the records of open PRs. Other Markdown (a README, a verify note) names no reviewed SHA. Run records in `docs/agent-wiki/` do not count as merged records either. The globs match each path relative to the `--records-dir` folder, so give the root of the checkout: a subfolder such as `<checkout>/artifacts` matches nothing, and then every PR stays eligible for review. A `--records-dir` with no review record prints `warning: --records-dir "<dir>" holds no review record ...` on stderr; the run goes on. `--records-dir` does not read `.claude/` or `.worktrees/`, because local worktree files are not merged records.
+   - **Recorded tail:** also skip your own PR when a record names one of its commits S, and every path from S to the head matches `recordedTailGlobs`. Each of these paths must also have a file type in `recordedTailTypes` (records, run records, wiki and architecture pages, not scripts).
+     Own rule: the tail rule, branch records and a record PR by `recordedTailGlobs` apply only when the `gh` user is the PR author. A foreign PR is skipped only when a record names its exact head.
+     In an open PR (a record PR or a branch), only files that match `reviewRecordGlobs` are read as records. A body ref `OWNER/REPO#N` to your own open PR in another repo adds the review records in that PR's branch.
+     `recordedTailGlobs`, `recordedTailTypes` and `reviewRecordGlobs` are not CI lists.
+   - **Output:** skipped PRs print in two groups: `already recorded at this head` and `recorded by an earlier review, only record files since`. A tail line shows the reviewed SHA. A line for a record in a linked PR also shows that PR. In `--json`, each `recorded` PR has `reason` (`head` or `tail`) and `recordedSha`. It also has `recordedIn` (`OWNER/REPO#N`) when the record is in a linked PR in another repo.
+   - **`gh` failures:** a failed `gh pr list` falls back to the REST PR list. When that fails too, the run stops: `frontier.mjs` exits non-zero and **Fail closed** below applies. Any other `gh` failure (a record, rename, commit, compare, cross-repo ref or user read) means "review". When it keeps a PR eligible, it prints a `warning:` line on stderr, at most one per PR and cause. A PR that another record still covers prints no warning. Expected misses stay quiet: a record file that is not at the head (HTTP 404) and a body ref to an issue. The exit stays 0. Copy every `warning:` line into the session report.
 8. Tag each survivor:
    - `kind: implement` — an issue or a Project draft item.
    - `kind: review` — a PR from the filter's `review-eligible` list with no passing review yet.
@@ -71,7 +77,7 @@ sources: issues  ─┐
 
 ### When GraphQL is blocked
 
-The Claude cloud GitHub proxy rejects every GraphQL call with a 403. The error text contains `GitHub GraphQL is not available`. These `gh` commands use GraphQL: `issue list|view|edit|close|comment`, `pr list|view|edit|checkout|comment`, `search issues|prs`, `repo clone`, `project`. `gh pr diff <n>`, `gh api repos/...` and `gh api search/...` use REST and still work. `frontier.mjs` falls back to REST by itself. When a `gh` command prints that 403, use the REST form (`O/R` = owner/repo, `N` = number):
+The Claude cloud GitHub proxy rejects every GraphQL call with a 403. The error text contains `GitHub GraphQL is not available`. These `gh` commands use GraphQL: `issue list|view|edit|close|comment`, `pr list|view|edit|checkout|comment`, `search issues|prs`, `repo clone`, `project`. `gh pr diff <n>`, `gh api repos/...` and `gh api search/...` use REST and still work. `frontier.mjs` falls back to REST by itself; its other reads (records, commits, compare, `gh api user`, cross-repo refs) are REST already, so the own rule still works. When a `gh` command prints that 403, use the REST form (`O/R` = owner/repo, `N` = number):
 
 ```bash
 # gh api user/orgs  (403 in a session bound to its repositories): owners where you are OWNER or MEMBER and wrote an open issue or PR.
@@ -122,7 +128,7 @@ Search rules:
 
 GitHub Projects have no REST form here: skip Project items and say so in the session report.
 
-**Fail closed.** A blocked GraphQL call is not a failure: `frontier.mjs` lists PRs through REST. If `frontier.mjs` exits non-zero, the last stderr line is `frontier: <reason>` (missing or malformed `record-globs.json`, `gh` failure on both GraphQL and REST, unreadable `--records-dir`). Do not guess record PRs from branch names or titles and do not skip anything: treat every open PR as `kind: review`-eligible and say so in the session report.
+**Fail closed.** A blocked GraphQL call is not a failure: `frontier.mjs` lists PRs through REST. If `frontier.mjs` exits non-zero, the last stderr line is `frontier: <reason>` (missing or malformed `record-globs.json`, PR list failure on both GraphQL and REST, unreadable `--records-dir`). Do not guess record PRs from branch names or titles and do not skip anything: treat every open PR as `kind: review`-eligible and say so in the session report.
 
 **Repo not attached.** If the `frontier:` line says `Use add_repo`, the session cannot read that repo at all, so this is not a fail-closed case. Attach the repo (`add_repo` in a Claude cloud session) and rerun `frontier.mjs`. If `add_repo` is refused, skip that repo and say so in the session report.
 
@@ -179,6 +185,8 @@ Follow `plugin/skills/ycm-harness-work-lite/SKILL.md`. After PASS: comment; clos
 Hand lite: PR link, `gh pr diff <n>`, author test claims, done-when = two-phase review PASS (`tech_lead` × `project_manager` debate, then `user_advocate` last).
 
 Checkout PR branch → verify on branch → **review panel** on diff → fix-loop if needed → report.
+
+The panel runs under lite step 3. The seats share one checkout, so lite runs `node <ycm-harness-work-lite skill dir>/review-commit-check.mjs --base <reviewed head SHA>` after each round. For a seat in its own worktree, lite adds `--repo <seat worktree path>`. A review commit that changes a path outside the review paths fails the round.
 
 After PASS: `gh pr comment` with verdict + verify; optionally `--add-label ready-for-agent`. When GraphQL is blocked, use the comment and label rows in [When GraphQL is blocked](#when-graphql-is-blocked). Do not merge unless user asked.
 
