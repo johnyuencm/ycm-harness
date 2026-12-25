@@ -1,10 +1,36 @@
 {
-  "$comment": "Single source of truth for 'record PR' classification. Keep equal to the target repo's ci.yml pull_request paths-ignore, docs-fragments.yml paths, and the grep regex in its 'Guard docs-only diff' step. The frontier unit test asserts the lists are equal.",
+  "$comment": "Single source of truth for 'record PR' classification. Keep recordGlobs equal to the target repo's ci.yml pull_request paths-ignore, docs-fragments.yml paths, and the grep regex in its 'Guard docs-only diff' step. The frontier unit test asserts the lists are equal. recordedTailGlobs and reviewRecordGlobs are separate lists because they are not CI paths, and recordGlobs must stay equal to CI paths-ignore. recordedTailGlobs holds every recordGlobs entry plus the run-record paths. recordedTailTypes is not a CI list either. A run record is a recordedTailGlobs path with a recordedTailTypes file type: a script there (for example docs/reviews/fix.sh) is work and needs a review. Run records can follow a reviewed SHA without a new review. An own PR whose files are all run records is a record PR too. reviewRecordGlobs names the only files in an open PR (a record PR or a branch) that are read for reviewed SHAs. Each entry is also in recordedTailGlobs.",
   "recordGlobs": [
     "artifacts/reviews/**",
     "artifacts/review-*.md",
     "artifacts/verify-*.md",
     "docs/agent-wiki/**/*.md",
     "docs/journal/entries/**"
+  ],
+  "recordedTailGlobs": [
+    "artifacts/reviews/**",
+    "artifacts/review-*.md",
+    "artifacts/verify-*.md",
+    "docs/agent-wiki/**/*.md",
+    "docs/journal/entries/**",
+    "docs/reviews/**",
+    ".ycm-harness/wiki/**",
+    "docs/knowledge/wiki/**",
+    ".ycm-harness/events.jsonl",
+    ".ycm-harness/state.json",
+    "artifacts/architecture/**",
+    "artifacts/architecture-*.html",
+    "artifacts/wiki/**"
+  ],
+  "recordedTailTypes": [
+    ".md",
+    ".html",
+    ".json",
+    ".jsonl"
+  ],
+  "reviewRecordGlobs": [
+    "artifacts/review-*.md",
+    "artifacts/reviews/**",
+    "docs/reviews/**"
   ]
 }
