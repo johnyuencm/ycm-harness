@@ -93,7 +93,8 @@ function isAntigravitySessionStart(hookInput) {
 
 function isCursorSessionStart(hookInput) {
   if (isAntigravitySessionStart(hookInput)) return false;
-  if (process.env.CLAUDE_PLUGIN_ROOT || process.env.CLAUDE_ENV_FILE) return false;
+  // Codex runs this from ~/.codex/hooks.json, with no PLUGIN_ROOT: only the payload names it.
+  if (usesNativeSessionStartEnvelope(hookInput)) return false;
   const pluginRoot = process.env.PLUGIN_ROOT;
   if (typeof pluginRoot === "string" && /(?:^|[\\/])\.(?:codex|gemini)[\\/]/i.test(pluginRoot)) {
     return false;
@@ -131,7 +132,7 @@ function refreshCursorGithubPlugin(cwd, hookInput) {
 function usesNativeSessionStartEnvelope(hookInput) {
   if (process.env.CLAUDE_PLUGIN_ROOT || process.env.CLAUDE_ENV_FILE) return true;
   const pluginRoot = process.env.PLUGIN_ROOT;
-  // Codex plugin hooks set PLUGIN_ROOT under ~/.codex; Cursor does not.
+  // An older Codex install ran this as a plugin hook, with PLUGIN_ROOT under ~/.codex. The hooks.json hook sends `source` (below).
   if (typeof pluginRoot === "string" && /(?:^|[\\/])\.codex[\\/]/i.test(pluginRoot)) return true;
   if (!hookInput || typeof hookInput !== "object" || Array.isArray(hookInput)) return false;
   const event = hookInput.hook_event_name ?? hookInput.hookEventName;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
@@ -17,57 +17,33 @@ const validator = path.join(
   "validate_plugin.py",
 );
 
-function runValidator(root: string) {
-  return spawnSync("python", [validator, root], { encoding: "utf8" });
+function runValidator(python: string, root: string) {
+  const result = spawnSync(python, [validator, root], { encoding: "utf8" });
+  // A spawn error leaves status null: name the cause, not null !== 1 (#427).
+  assert.equal(result.error, undefined, `${python} did not start: ${result.error?.message}`);
+  return result;
 }
 
-test("current plugin hooks are valid", () => {
-  const manifestPath = path.join(pluginRoot, ".codex-plugin", "plugin.json");
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  assert.equal(manifest.hooks, "./hooks/hooks-codex.json");
-
-  const hooksPath = path.resolve(pluginRoot, manifest.hooks);
-  assert.equal(hooksPath.startsWith(`${pluginRoot}${path.sep}`), true);
-  const config = JSON.parse(readFileSync(hooksPath, "utf8"));
-  for (const event of ["SessionStart", "PostToolUse", "Stop"]) {
-    assert.equal(Array.isArray(config.hooks?.[event]), true);
-    assert.equal(config.hooks[event].length > 0, true);
-    for (const group of config.hooks[event]) {
-      assert.equal(Array.isArray(group.hooks), true);
-      for (const hook of group.hooks) {
-        assert.equal(hook.type, "command");
-        assert.match(hook.command, /\$\{PLUGIN_ROOT\}/);
-        assert.equal(hook.async, false);
-      }
-    }
-  }
-  assert.equal(config.hooks.Stop.length, 1, "must not install a competing Stop hook");
+test("the Codex plugin ships no hooks: sync writes them to ~/.codex/hooks.json", () => {
+  const manifest = JSON.parse(readFileSync(path.join(pluginRoot, ".codex-plugin", "plugin.json"), "utf8"));
+  assert.equal(manifest.hooks, undefined);
+  // Codex loads hooks/hooks.json by default when the manifest names no hooks file.
+  assert.equal(existsSync(path.join(pluginRoot, "hooks", "hooks.json")), false);
 });
 
 test(
-  "bundled validator mismatch is hooks-only",
+  "the bundled validator accepts the plugin",
   { skip: !existsSync(validator) },
   (t) => {
-  const direct = runValidator(pluginRoot);
-  const directOutput = `${direct.stdout}\n${direct.stderr}`.trim();
-  assert.equal(direct.status, 1);
-  assert.match(directOutput, /plugin\.json field `hooks` is not accepted/);
-  assert.doesNotMatch(directOutput, /\n- (?!plugin\.json field `hooks`)/);
-
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "ycm-harness-plugin-validator-"));
-  t.after(() => rmSync(tempRoot, { recursive: true, force: true }));
-  const tempPlugin = path.join(tempRoot, "plugin");
-  cpSync(pluginRoot, tempPlugin, { recursive: true });
-  const tempManifestPath = path.join(tempPlugin, ".codex-plugin", "plugin.json");
-  const tempManifest = JSON.parse(readFileSync(tempManifestPath, "utf8"));
-  delete tempManifest.hooks;
-  writeFileSync(tempManifestPath, `${JSON.stringify(tempManifest, null, 2)}\n`);
-
-  const compatible = runValidator(tempPlugin);
-  assert.equal(
-    compatible.status,
-    0,
-    `plugin without the validator-version exception must pass:\n${compatible.stdout}\n${compatible.stderr}`,
-  );
+  // python3 first: on POSIX `python` can be missing or a broken shim. A store stub starts, but its --version fails (#427).
+  const failed: string[] = [];
+  const python = ["python3", "python"].find((name) => {
+    const probe = spawnSync(name, ["--version"]);
+    if (probe.status !== 0) failed.push(`${name}: ${probe.error?.message ?? `exit ${probe.status ?? probe.signal}`}`);
+    return probe.status === 0;
+  });
+  if (!python) return t.skip(`no python3 or python starts (${failed.join("; ")})`);
+  const result = runValidator(python, pluginRoot);
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   },
 );

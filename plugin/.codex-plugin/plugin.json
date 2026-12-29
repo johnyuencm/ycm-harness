@@ -7,7 +7,6 @@
   },
   "license": "MIT",
   "skills": "./skills/",
-  "hooks": "./hooks/hooks-codex.json",
   "interface": {
     "displayName": "YCM Harness",
     "shortDescription": "Goal and ticket harness for long-running coding tasks",

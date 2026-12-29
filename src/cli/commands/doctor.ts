@@ -11,6 +11,7 @@ import {
   removeProjectLeftovers,
   packageRoot,
   homeDir,
+  codexHome,
   type LeftoverRepairError,
 } from "../install-kit.js";
 import { fileExists } from "../../state/io.js";
@@ -78,7 +79,7 @@ export function registerDoctor(
         repairReports.push(
           ...(await runClientSync({
             cursor: true,
-            codex: await fileExists(path.join(homeDir(), ".codex")),
+            codex: await fileExists(codexHome()),
             opencode: audit.opencode_config.status !== "n/a",
             claude: await fileExists(path.join(homeDir(), ".claude")),
             claudeGit: true,
@@ -130,6 +131,9 @@ export function registerDoctor(
       } else {
         out.out(`${CLI_NAME} doctor (CLI ${version})`);
         out.out(`needs_sync: ${needs_sync}`);
+        for (const item of audit.codex_plugin) {
+          if (item.note) out.out(`codex: ${item.note}`);
+        }
         for (const item of audit.project_leftovers) {
           out.out(`project leftover (duplicates the global plugin): ${item.path}`);
         }

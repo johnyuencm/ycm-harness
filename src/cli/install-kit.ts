@@ -8,6 +8,8 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { ensureDir, fileExists } from "../state/io.js";
 import { PLUGIN_NAME } from "../branding.js";
+import { checkClientConfig, syncClientConfig, type ClientConfig } from "./client-config.js";
+import { codexHooksConfig } from "./codex-hooks.js";
 import {
   cursorGithubPluginRoot,
   cursorLocalInstallRoot,
@@ -23,6 +25,8 @@ export type AuditStatus = "ok" | "missing" | "stale" | "n/a";
 export interface AuditItem {
   path: string;
   status: AuditStatus;
+  /** Why it is not ok, when the status alone does not say what to do. */
+  note?: string;
 }
 
 export interface InstallAudit {
@@ -180,8 +184,10 @@ function cursorHome(): string {
   return path.join(homeDir(), ".cursor");
 }
 
-function codexHome(): string {
-  return path.join(homeDir(), ".codex");
+/** The folder Codex uses: CODEX_HOME, else ~/.codex. YCM_HARNESS_HOME moves every harness path, so it wins. */
+export function codexHome(): string {
+  // Absolute, because hook commands run from any folder.
+  return path.resolve((!process.env.YCM_HARNESS_HOME && process.env.CODEX_HOME) || path.join(homeDir(), ".codex"));
 }
 
 function opencodeHome(): string {
@@ -1711,6 +1717,8 @@ async function runCodexPluginCommand(args: string[]): Promise<void> {
         ...process.env,
         HOME: homeDir(),
         USERPROFILE: homeDir(),
+        // Codex on Windows ignores USERPROFILE: without this, a temporary home changes the real ~/.codex.
+        CODEX_HOME: codexHome(),
       },
     });
     child.on("error", reject);
@@ -1722,6 +1730,51 @@ async function runCodexPluginCommand(args: string[]): Promise<void> {
         );
     });
   });
+}
+
+/**
+ * The harness hooks in ~/.codex/hooks.json. They run the scripts in the plugin copy that sync
+ * updates in place, so an update does not cancel their approval (see codex-hooks.ts).
+ */
+function codexHooks(): ClientConfig {
+  return codexHooksConfig(
+    path.join(codexHome(), "hooks.json"),
+    path.join(homeDir(), ".ycm-harness", "backups", "codex"),
+    codexConfigSource(codexInstallRoot(), codexConfigPath()),
+    `plugins/${PLUGIN_NAME}`,
+  );
+}
+
+/** Why hooks.json must wait: an old plugin copy in the Codex cache still has its own hooks, and each hook would run twice. */
+async function oldCodexPluginHooks(): Promise<string | undefined> {
+  const cache = path.join(codexHome(), "plugins", "cache", CODEX_MARKETPLACE_NAME, PLUGIN_NAME);
+  const versions = await fs.readdir(cache).catch((err: NodeJS.ErrnoException) => {
+    if (err.code === "ENOENT") return [];
+    throw err;
+  });
+  for (const version of versions) {
+    const old = path.join(cache, version, "hooks", "hooks-codex.json");
+    if (await fileExists(old)) return `Codex still has the old plugin hooks (${old}); close Codex, make sure that codex is on PATH (or set CODEX_CLI_PATH), then run: ycm-harness sync --codex`;
+  }
+  return undefined;
+}
+
+async function syncCodexHooks(): Promise<string> {
+  const old = await oldCodexPluginHooks();
+  if (old) return `codex hooks: skipped (${old})`;
+  const { kind, line } = await syncClientConfig(codexHooks());
+  if (kind === "refuse") return `codex hooks: skipped (${line})`;
+  return kind === "write" ? `${line}. In Codex, enter /hooks and approve the ycm-harness hooks, then restart Codex` : line;
+}
+
+async function auditCodexHooks(): Promise<AuditItem> {
+  const file = path.join(codexHome(), "hooks.json");
+  const old = await oldCodexPluginHooks();
+  if (old) return { path: file, status: "stale", note: old };
+  const check = await checkClientConfig(codexHooks());
+  if (check.kind === "refuse") return { path: file, status: "stale", note: check.message };
+  if (check.kind === "up-to-date") return { path: file, status: "ok" };
+  return { path: file, status: (await fileExists(file)) ? "stale" : "missing" };
 }
 
 async function installCodexPluginFromMarketplace(): Promise<string> {
@@ -2134,6 +2187,7 @@ export async function runClientSync(
     } else {
       reports.push(await installCodexPluginFromMarketplace());
     }
+    reports.push(await syncCodexHooks());
   }
 
   if (opts.opencode) {
@@ -2329,6 +2383,7 @@ export async function auditInstall(
               ? "stale"
               : "missing",
       },
+      await auditCodexHooks(),
     ];
     const configAudit = await auditCodexConfig();
     audit.codex_marketplace = configAudit.marketplace;

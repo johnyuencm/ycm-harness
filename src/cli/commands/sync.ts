@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import type { CliContext } from "../context.js";
 import type { CliOutput } from "../output.js";
 import { fileExists } from "../../state/io.js";
-import { runClientSync } from "../install-kit.js";
+import { codexHome, runClientSync } from "../install-kit.js";
 import path from "node:path";
 import os from "node:os";
 
@@ -57,7 +57,7 @@ export function registerSync(program: Command, _ctx: CliContext, out: CliOutput)
       const wantAll = !!opts.all;
       const anyExplicit = !!(opts.cursor || opts.codex || opts.opencode || opts.claude);
       const cursor = wantAll || opts.cursor || (!anyExplicit && await fileExists(path.join(home, ".cursor")));
-      const codex = wantAll || opts.codex || (!anyExplicit && await fileExists(path.join(home, ".codex")));
+      const codex = wantAll || opts.codex || (!anyExplicit && await fileExists(codexHome()));
       const opencode = wantAll || opts.opencode || (!anyExplicit && await fileExists(path.join(home, ".config", "opencode")));
       const claude = wantAll || opts.claude || (!anyExplicit && await fileExists(path.join(home, ".claude")));
 
