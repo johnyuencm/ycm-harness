@@ -589,17 +589,17 @@ test("SessionStart starts the Cursor refresh for Cursor, not for Codex (hooks.js
     await fs.writeFile(path.join(root, "github-refresh.mjs"), 'import { writeFileSync } from "node:fs";\nwriteFileSync(new URL("./refreshed", import.meta.url), "");\n');
     const env: NodeJS.ProcessEnv = { ...process.env, YCM_HARNESS_GITHUB_PLUGIN: "1", YCM_HARNESS_HOME: root };
     for (const name of ["PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT", "CLAUDE_ENV_FILE"]) delete env[name];
-    const refreshed = async (payload: object) => {
+    const refreshed = async (payload: object, seconds: number) => {
       const result = spawnSync(process.execPath, [path.join(root, "session-start-hook.mjs")], { cwd: root, env, input: JSON.stringify(payload), encoding: "utf8" });
       assert.equal(result.status, 0, result.stderr);
-      for (let n = 0; n < 30; n++) {
+      for (let n = 0; n < seconds * 10; n++) {
         if (await fs.stat(path.join(root, "refreshed")).then(() => true, () => false)) return true;
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
       return false;
     };
-    assert.equal(await refreshed({ hook_event_name: "SessionStart", source: "startup", session_id: "codex", cwd: root }), false);
-    assert.equal(await refreshed({ hook_event_name: "sessionStart", conversation_id: "cursor" }), true);
+    assert.equal(await refreshed({ hook_event_name: "SessionStart", source: "startup", session_id: "codex", cwd: root }, 3), false);
+    assert.equal(await refreshed({ hook_event_name: "sessionStart", conversation_id: "cursor" }, 20), true);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }

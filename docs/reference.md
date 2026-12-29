@@ -76,6 +76,7 @@ ycm-harness sync
 ycm-harness doctor
 ```
 
+If `sync` installed Codex, tell me to approve the hooks: enter `/hooks` in Codex, approve the ycm-harness hooks, then restart Codex. Only I can do this step.
 `sync` registers Claude Code when `~/.claude` exists.
 `ycm-harness install --client` accepts `cursor`, `opencode`, or `all`.
 `all` covers Cursor, Codex, and OpenCode.

@@ -5,6 +5,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { Command } from "commander";
 import { createContext } from "../src/cli/context.js";
+import { registerDoctor } from "../src/cli/commands/doctor.js";
 import { registerSync } from "../src/cli/commands/sync.js";
 import { registerPlugin } from "../src/cli/commands/plugin.js";
 import { packageRoot } from "../src/cli/install-kit.js";
@@ -610,6 +611,80 @@ test("sync --codex keeps the harness hooks in hooks.json, and an update does not
       assert.equal(await fs.readFile(file, "utf8"), written);
       await fs.rm(file);
       assert.equal(await status(), "missing");
+    } finally {
+      if (prior === undefined) delete process.env.CODEX_CLI_PATH;
+      else process.env.CODEX_CLI_PATH = prior;
+      await cleanup(cwd);
+    }
+  });
+});
+
+test("sync and doctor --repair find Codex in a CODEX_HOME folder, and each Codex call gets that folder", async () => {
+  await withTempUserHome(async (home) => {
+    const cwd = await tempProject("ch-codex-home-");
+    const codex = path.join(home, "custom-codex");
+    const names = ["YCM_HARNESS_HOME", "HOME", "USERPROFILE", "CODEX_HOME", "CODEX_CLI_PATH"] as const;
+    const prior = names.map((name) => [name, process.env[name]] as const);
+    const isWin = process.platform === "win32";
+    const calls = path.join(cwd, "calls.txt");
+    const shim = path.join(cwd, isWin ? "codex-log.cmd" : "codex-log");
+    try {
+      await fs.writeFile(shim, isWin ? `@echo off\r\necho %CODEX_HOME%>>"${calls}"\r\nexit /b 0\r\n` : `#!/bin/sh\necho "$CODEX_HOME" >> "${calls}"\n`);
+      if (!isWin) await fs.chmod(shim, 0o755);
+      await fs.mkdir(codex);
+      delete process.env.YCM_HARNESS_HOME;
+      Object.assign(process.env, { HOME: home, USERPROFILE: home, CODEX_CLI_PATH: shim });
+      // A relative folder must still give absolute hook commands.
+      process.env.CODEX_HOME = path.relative(process.cwd(), codex);
+
+      const { jsons } = await runSync(cwd, ["--json"]);
+      assert.equal((jsons.at(-1) as { targets: { codex: boolean } }).targets.codex, true);
+      const file = path.join(codex, "hooks.json");
+      const { hooks } = JSON.parse(await fs.readFile(file, "utf8")) as { hooks: { Stop: Array<{ hooks: Array<{ command: string }> }> } };
+      assert.equal(hooks.Stop[0]!.hooks[0]!.command, `node "${path.join(codex, "marketplaces", "ycm-harness", "plugins", "ycm-harness", "scripts", "stop-hook.mjs")}"`);
+
+      await fs.rm(file);
+      const program = new Command();
+      program.exitOverride();
+      registerDoctor(program, createContext(cwd), { out() {}, err() {}, json() {} });
+      await program.parseAsync(["doctor", "--repair", "--json"], { from: "user" });
+      await fs.stat(file);
+      const seen = (await fs.readFile(calls, "utf8")).trim().split(/\r?\n/).map((line) => line.trim());
+      assert.ok(seen.length > 0);
+      assert.deepEqual([...new Set(seen)], [codex]);
+      assert.equal(await fs.stat(path.join(home, ".codex")).then(() => true, () => false), false);
+    } finally {
+      for (const [name, value] of prior) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+      await cleanup(cwd);
+    }
+  });
+});
+
+test("sync --codex waits while the Codex cache has the old plugin hooks, and doctor says why", async () => {
+  await withTempUserHome(async (home) => {
+    const cwd = await tempProject("ch-codex-old-hooks-");
+    const prior = process.env.CODEX_CLI_PATH;
+    try {
+      process.env.CODEX_CLI_PATH = "missing-codex-cli-for-test";
+      const file = path.join(home, ".codex", "hooks.json");
+      const old = path.join(home, ".codex", "plugins", "cache", "ycm-harness-local", "ycm-harness", "0.3.0", "hooks", "hooks-codex.json");
+      await fs.mkdir(path.dirname(old), { recursive: true });
+      await fs.writeFile(old, "{}");
+      const { auditInstall } = await import("../src/cli/install-kit.js");
+      const item = async () => (await auditInstall(cwd)).audit.codex_plugin.find((entry) => entry.path === file);
+
+      const { stdout } = await runSync(cwd, ["--codex"]);
+      assert.match(stdout.join("\n"), /codex hooks: skipped \(Codex still has the old plugin hooks/);
+      await assert.rejects(fs.stat(file), { code: "ENOENT" });
+      assert.match((await item())?.note ?? "", /old plugin hooks/);
+
+      await fs.rm(old);
+      await fs.writeFile(file, "{ not json");
+      assert.equal((await item())?.status, "stale");
+      assert.match((await item())?.note ?? "", /hooks\.json/);
     } finally {
       if (prior === undefined) delete process.env.CODEX_CLI_PATH;
       else process.env.CODEX_CLI_PATH = prior;

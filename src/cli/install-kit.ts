@@ -25,6 +25,8 @@ export type AuditStatus = "ok" | "missing" | "stale" | "n/a";
 export interface AuditItem {
   path: string;
   status: AuditStatus;
+  /** Why it is not ok, when the status alone does not say what to do. */
+  note?: string;
 }
 
 export interface InstallAudit {
@@ -183,8 +185,9 @@ function cursorHome(): string {
 }
 
 /** The folder Codex uses: CODEX_HOME, else ~/.codex. YCM_HARNESS_HOME moves every harness path, so it wins. */
-function codexHome(): string {
-  return (!process.env.YCM_HARNESS_HOME && process.env.CODEX_HOME) || path.join(homeDir(), ".codex");
+export function codexHome(): string {
+  // Absolute, because hook commands run from any folder.
+  return path.resolve((!process.env.YCM_HARNESS_HOME && process.env.CODEX_HOME) || path.join(homeDir(), ".codex"));
 }
 
 function opencodeHome(): string {
@@ -1742,7 +1745,23 @@ function codexHooks(): ClientConfig {
   );
 }
 
+/** Why hooks.json must wait: an old plugin copy in the Codex cache still has its own hooks, and each hook would run twice. */
+async function oldCodexPluginHooks(): Promise<string | undefined> {
+  const cache = path.join(codexHome(), "plugins", "cache", CODEX_MARKETPLACE_NAME, PLUGIN_NAME);
+  const versions = await fs.readdir(cache).catch((err: NodeJS.ErrnoException) => {
+    if (err.code === "ENOENT") return [];
+    throw err;
+  });
+  for (const version of versions) {
+    const old = path.join(cache, version, "hooks", "hooks-codex.json");
+    if (await fileExists(old)) return `Codex still has the old plugin hooks (${old}); make sure that codex is on PATH (or set CODEX_CLI_PATH), then run: ycm-harness sync --codex`;
+  }
+  return undefined;
+}
+
 async function syncCodexHooks(): Promise<string> {
+  const old = await oldCodexPluginHooks();
+  if (old) return `codex hooks: skipped (${old})`;
   const { kind, line } = await syncClientConfig(codexHooks());
   if (kind === "refuse") return `codex hooks: skipped (${line})`;
   return kind === "write" ? `${line}. In Codex, enter /hooks and approve the ycm-harness hooks, then restart Codex` : line;
@@ -1750,7 +1769,10 @@ async function syncCodexHooks(): Promise<string> {
 
 async function auditCodexHooks(): Promise<AuditItem> {
   const file = path.join(codexHome(), "hooks.json");
+  const old = await oldCodexPluginHooks();
+  if (old) return { path: file, status: "stale", note: old };
   const check = await checkClientConfig(codexHooks());
+  if (check.kind === "refuse") return { path: file, status: "stale", note: check.message };
   if (check.kind === "up-to-date") return { path: file, status: "ok" };
   return { path: file, status: (await fileExists(file)) ? "stale" : "missing" };
 }
