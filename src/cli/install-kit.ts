@@ -1754,7 +1754,7 @@ async function oldCodexPluginHooks(): Promise<string | undefined> {
   });
   for (const version of versions) {
     const old = path.join(cache, version, "hooks", "hooks-codex.json");
-    if (await fileExists(old)) return `Codex still has the old plugin hooks (${old}); make sure that codex is on PATH (or set CODEX_CLI_PATH), then run: ycm-harness sync --codex`;
+    if (await fileExists(old)) return `Codex still has the old plugin hooks (${old}); close Codex, make sure that codex is on PATH (or set CODEX_CLI_PATH), then run: ycm-harness sync --codex`;
   }
   return undefined;
 }

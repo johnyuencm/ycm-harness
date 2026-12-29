@@ -76,7 +76,7 @@ ycm-harness sync
 ycm-harness doctor
 ```
 
-If `sync` installed Codex, tell me to approve the hooks: enter `/hooks` in Codex, approve the ycm-harness hooks, then restart Codex. Only I can do this step.
+If `sync` prints `In Codex, enter /hooks`, tell me to approve the hooks: enter `/hooks` in Codex, approve the ycm-harness hooks, then restart Codex. Only I can do this step.
 `sync` registers Claude Code when `~/.claude` exists.
 `ycm-harness install --client` accepts `cursor`, `opencode`, or `all`.
 `all` covers Cursor, Codex, and OpenCode.
@@ -186,7 +186,7 @@ Behavior:
 - `sync` is the live multi-client update. It detects Cursor, Codex, OpenCode, and Claude Code, then installs with force. Codex sync also refreshes the installed plugin cache.
 - Codex hooks: `sync --codex` adds three harness hooks to `~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json`) and keeps your own hooks. The old file gets a backup in `~/.ycm-harness/backups/codex/`.
   - Approve them once: enter `/hooks` in Codex, approve the ycm-harness hooks, then restart Codex. A plugin update does not cancel this approval, so new hook code runs with no new approval.
-  - Upgrade: older versions had the hooks in the plugin, and Codex asked for approval after each update. Run `sync --codex` once, then approve.
+  - Upgrade: older versions had the hooks in the plugin, and Codex asked for approval after each update. Update the checkout (`git pull`, `npm ci`, `npm run build`). Close Codex and make sure that the `codex` command works. Run `sync --codex` once, then approve. If `sync` prints `codex hooks: skipped`, do the step that it names.
   - Uninstall: remove the plugin with `codex plugin remove ycm-harness@ycm-harness-local`, then delete the three hooks that run `session-start-hook.mjs`, `stop-hook.mjs` and `ste-reminder-hook.mjs` from `hooks.json`.
 - `plugin update` is a deprecated alias. It runs `install --force`. `install` projects Cursor unless you pass `--client all` or `--client opencode`. It does not take the `sync` client flags.
 - Stable/default sync uses the bundled package assets, then refreshes the GitHub clone when network is allowed.
