@@ -574,3 +574,46 @@ test("doctor rejects duplicate, malformed and string-only owned sections before 
     }
   });
 });
+
+test("sync --codex keeps the harness hooks in hooks.json, and an update does not change them", async () => {
+  await withTempUserHome(async (home) => {
+    const cwd = await tempProject("ch-codex-hooks-");
+    const prior = process.env.CODEX_CLI_PATH;
+    try {
+      process.env.CODEX_CLI_PATH = await writeCodexShim(cwd);
+      const file = path.join(home, ".codex", "hooks.json");
+      const plugin = path.join(home, ".codex", "marketplaces", "ycm-harness", "plugins", "ycm-harness");
+      const mine = { hooks: [{ type: "command", command: "mine" }] };
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      await fs.writeFile(file, JSON.stringify({ hooks: { SessionStart: [mine] } }));
+      const { auditInstall } = await import("../src/cli/install-kit.js");
+      const status = async () => (await auditInstall(cwd)).audit.codex_plugin.find((item) => item.path === file)?.status;
+      assert.equal(await status(), "stale");
+
+      const first = await runSync(cwd, ["--codex", "--json"]);
+      assert.match(JSON.stringify(first.jsons), /approve the ycm-harness hooks/);
+      const written = await fs.readFile(file, "utf8");
+      const { hooks } = JSON.parse(written) as { hooks: Record<string, Array<{ hooks: Array<{ command: string }> }>> };
+      // Codex keys an approval by position: the user's hook stays first.
+      assert.equal(hooks.SessionStart![0]!.hooks[0]!.command, "mine");
+      for (const [event, script] of [["SessionStart", "session-start"], ["Stop", "stop"], ["UserPromptSubmit", "ste-reminder"]] as const) {
+        const target = path.join(plugin, "scripts", `${script}-hook.mjs`);
+        assert.equal(hooks[event]!.at(-1)!.hooks[0]!.command, `node "${target}"`);
+        await fs.stat(target);
+      }
+      assert.equal(await status(), "ok");
+      const manifest = JSON.parse(await fs.readFile(path.join(plugin, ".codex-plugin", "plugin.json"), "utf8")) as { hooks?: unknown };
+      assert.equal(manifest.hooks, undefined);
+
+      await fs.appendFile(path.join(plugin, "scripts", "stop-hook.mjs"), "// old version\n");
+      await runSync(cwd, ["--codex"]);
+      assert.equal(await fs.readFile(file, "utf8"), written);
+      await fs.rm(file);
+      assert.equal(await status(), "missing");
+    } finally {
+      if (prior === undefined) delete process.env.CODEX_CLI_PATH;
+      else process.env.CODEX_CLI_PATH = prior;
+      await cleanup(cwd);
+    }
+  });
+});

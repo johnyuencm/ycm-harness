@@ -73,6 +73,7 @@ test("client sync uses selected sourceRoot rather than accidental parent checkou
   const parent = await temp("ch-p1-sync-parent-");
   const selected = await temp("ch-p1-sync-selected-");
   const prior = process.env.YCM_HARNESS_HOME;
+  const priorCodex = process.env.CODEX_CLI_PATH;
   try {
     await fs.cp(path.join(packageRoot(), "plugin"), path.join(parent, "plugin"), { recursive: true });
     await fs.cp(path.join(packageRoot(), "plugin"), path.join(selected, "plugin"), { recursive: true });
@@ -89,6 +90,8 @@ test("client sync uses selected sourceRoot rather than accidental parent checkou
     }
     await fs.writeFile(path.join(parent, "plugin", "PARENT_ONLY_SENTINEL.tmp"), "parent", "utf8");
     process.env.YCM_HARNESS_HOME = home;
+    // Never start the real Codex: on Windows it changed the user's ~/.codex.
+    process.env.CODEX_CLI_PATH = "missing-codex-cli-for-test";
     await fs.mkdir(path.join(home, ".codex"), { recursive: true });
     await runClientSync({
       codex: true,
@@ -100,6 +103,8 @@ test("client sync uses selected sourceRoot rather than accidental parent checkou
   } finally {
     if (prior === undefined) delete process.env.YCM_HARNESS_HOME;
     else process.env.YCM_HARNESS_HOME = prior;
+    if (priorCodex === undefined) delete process.env.CODEX_CLI_PATH;
+    else process.env.CODEX_CLI_PATH = priorCodex;
     await fs.rm(home, { recursive: true, force: true });
     await fs.rm(parent, { recursive: true, force: true });
     await fs.rm(selected, { recursive: true, force: true });
