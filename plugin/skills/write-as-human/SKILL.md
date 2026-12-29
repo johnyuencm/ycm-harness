@@ -105,7 +105,7 @@ The profile's formats win. Defaults:
   - **Untangle noun stacks.** "The 1.3-point gap", "first-layer filters", "a fine-tune epoch" are fine on paper and hard to hear. Say the fact, then ask about it: "So there's a gap of 1.3 percent, is it real?"
   - **Keep the names the speaker gave.** If they introduced "the frozen method", keep saying that. Don't switch to a bare label ("frozen beats fine-tune") or a synonym ("mode", "per class" after "per breed").
   - **Point at what's on the screen** ("not just these 2", "the green line"), so the words stay tied to the picture.
-  - Follow the approval gate in `ycm-harness:what-if-reel`: show the full spoken script and get the user's yes before any render.
+  - Follow the approval gate in `ycm-harness:what-if-reel`: show the full spoken script and get the user's yes before any render. For a video request under `ycm-harness:science-explainer-script`, follow the delivery rules of that skill instead.
 
 ## 4. Last check before you hand it over
 
