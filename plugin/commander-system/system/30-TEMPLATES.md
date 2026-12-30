@@ -1,7 +1,7 @@
 # 30-TEMPLATES — Fill-in dispatch prompts
 
 Copy the block, replace every ALL_CAPS placeholder, delete inapplicable lines. Never send a template with a placeholder still in it.
-Cursor: pass as Task `prompt` with the noted `subagent_type`/`model`. Claude Code / Codex: same text to the equivalent subagent; map tiers via `11-INVENTORY-*.md` for the active harness only.
+Claude Code: pass as the Agent tool `prompt`, with the tier's `model` alias from `11-INVENTORY-claude.md`. Cursor (deprecated): pass as Task `prompt` with the noted `subagent_type`/`model`. Codex (deprecated): same text to the equivalent subagent. Map tiers via `11-INVENTORY-*.md` for the active harness only.
 Tier names (FAST/MID/HIGH) → concrete slugs: that harness's `11-INVENTORY-*.md` (pointer table in `10-DISPATCH.md` §2). After results return: verification per `10-DISPATCH.md` §6 — the worker's own "done" is never acceptance.
 
 ## T1 — SEARCH / codebase recon
@@ -24,6 +24,7 @@ REPORT (max 12 lines): 1 line direct answer; then file:line bullets with a half-
 ## T2 — IMPLEMENTATION
 
 (Cursor: subagent_type `generalPurpose`. MID default. FAST only when pasting an already-solved pattern.)
+(Batch, `15-PROJECT-MANAGER.md` §4: for a worker, TEST_COMMAND is the cheap check of its part, and CONTEXT says which slow check waits. For the integrator, WHAT is the merge of the listed branches, and TEST_COMMAND is the full gate.)
 
 ```
 GOAL: Implement WHAT in repo ABSOLUTE_PATH (branch BRANCH). Motivation: WHY_ONE_LINE.
@@ -77,7 +78,7 @@ REPORT (max 15 lines): 1-line answer/recommendation; key facts w/ source URLs; v
 
 ## T5 — REVIEW / acceptance verification
 
-(Cursor: `generalPurpose` with readonly: true. MID; HIGH if the work is high-risk per `10-DISPATCH.md` §6 item 4. Model family ≠ worker's family when possible.)
+(Claude Code: `general-purpose`, told not to edit files. Cursor: `generalPurpose` with readonly: true. MID; HIGH if the work is high-risk per `10-DISPATCH.md` §6 item 4. Fresh context; where useful, a different tier than the worker (e.g. HIGH reviews MID work).)
 
 ```
 GOAL: Independently verify work done by another agent. Trust NOTHING in its report — check the artifacts.
@@ -90,6 +91,7 @@ VERIFY (read-only):
 2. Run: TEST_OR_BUILD_COMMANDS — quote exit codes.
 3. Diff scan: unrelated changes, placeholders/TODOs, weakened tests or silenced linters (auto-FAIL if found).
 4. Spot-check SPOT_CHECK_TARGET (e.g. 2 random call sites of changed symbols, or 2 cited sources).
+5. Batch only: check the merged state at COMMIT_OR_VERSION. Do SLOW_CHECK in one series (N_RUNS), as the receiver uses the result.
 REPORT (max 15 lines): per-criterion PASS/FAIL + one line of evidence each; then overall
   ACCEPT / REJECT: <specific reasons + file:line>. A criterion you couldn't check = FAIL (say why), never a pass.
 ```
