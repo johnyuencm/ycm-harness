@@ -1,0 +1,4 @@
+interface:
+  display_name: "Owner check"
+  short_description: "Verify a result as its owner would, with a filter for findings and a stop rule"
+  default_prompt: "Use $owner-check to verify this result as its owner would and give one verdict."

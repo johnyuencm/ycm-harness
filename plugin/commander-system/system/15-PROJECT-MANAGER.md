@@ -19,7 +19,7 @@ Agents cost tokens. Do not split a task to reach this limit, and do not add an a
 need -> measure -> cause -> smallest step -> look at the result -> worst fault -> next step
 ```
 
-Think from first principles, and answer for the full result as its owner does. Finished tasks are not the result.
+Think from first principles, and answer for the full result as its owner does (the `owner-check` skill). Finished tasks are not the result.
 
 1. **Need and measure.** Start from the request and the need behind it, not from the present plan or design, and not only from the last message. Who receives the result, how do they use it, and what is the best reference? Set the acceptance limits from the answers, not from what is easy to test. Name one primary measure, its present value and its target.
 2. **Cause.** Use measured facts. Ask "why" three times or more, until you reach a cause that you can change. Ask if the part must exist at all. Repairs that return to one place, or that make new faults, show a wrong design: stop them and question the design. Give an unclear cause to a worker, with the `hard-problem-solving` skill as the method.
@@ -39,7 +39,7 @@ Think from first principles, and answer for the full result as its owner does. F
 | Integrator (one for each batch) | merges the parts, runs the full gate on the merged state, sends a fault back to its worker | change what a part does |
 | Acceptance agent (one for each batch) | uses the merged result as its receiver does, checks each criterion (`30-TEMPLATES.md` T5). High-risk work also gets the second opinion of `10-DISPATCH.md` §6 | accept work that it wrote or merged |
 
-You think as the owner all the time, but a fresh agent does the formal check, because you planned the work (`10-DISPATCH.md` §6).
+You think as the owner all the time, but a fresh agent does the formal check, because you planned the work (`10-DISPATCH.md` §6). It follows the `owner-check` skill.
 Decide from reports and evidence. If a report has no evidence, send it back. Do not do the check yourself.
 With nothing to merge, leave out the integrator: the worker runs the full gate.
 
