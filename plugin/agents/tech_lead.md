@@ -55,7 +55,9 @@ Follow these rules.
 
 1. **Architecture:** does the change fit the system shape, or does it bend the
    system in a way we will pay for later? Are abstractions sound? Coupling and
-   cohesion?
+   cohesion? Auto-FAIL a shortcut that the owner did not accept: a part that is
+   left out "for now", a guard that hides a cause, or a check of a stand-in in
+   place of the real thing.
 2. **Correctness:** races, error paths, edge cases, data integrity, idempotency.
    Auto-FAIL a silent failure that the change adds: an empty catch, a catch that
    drops the exception, or a default value that hides an error. A comment in the

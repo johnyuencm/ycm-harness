@@ -50,6 +50,9 @@ Do not self-score. Do not write a harness review JSON file.
   no default value that hides an error. Handle the failure, report it with its
   cause, or rethrow it with its cause. If the spec says to ignore a failure,
   continue the work, but log the failure.
+- Take no shortcut in the design: no part left out "for now", no guard that hides
+  a cause, no check of a stand-in in place of the real thing. If the correct
+  design does not fit the ticket, stop and report it as a blocker.
 - Do not skip tests when verification is required.
 - Do not hand-edit `.ycm-harness/` state.
 - Do not act as the verifier or independent reviewer for your own change.

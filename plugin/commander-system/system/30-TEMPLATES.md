@@ -36,6 +36,7 @@ ACCEPTANCE:
 - CRITERION_1 (mechanically checkable)
 - CRITERION_2
 - TEST_COMMAND exits 0; no placeholder/TODO/commented-out code introduced.
+- No shortcut in the design: nothing left out "for now", no guard that hides a cause. If the correct design does not fit the scope, STOP and report it.
 REPORT (max 15 lines): verdict; files changed w/ one-line purpose each; test command + exit code verbatim;
   assumptions made; anything NOT done. Full diff stays on disk — do not paste it.
 ```
