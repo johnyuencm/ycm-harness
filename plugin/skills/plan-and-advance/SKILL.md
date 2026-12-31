@@ -70,7 +70,7 @@ For every meaningful fork (API shape, storage, error policy, test seam, scope ed
 
 1. Name the decision.
 2. Sketch 2–3 viable options (include the user's implied one if clear).
-3. Pick **one** — prefer: matches existing patterns, smallest diff, edge-case-correct, reversible.
+3. Pick **one** — prefer: the correct design for where the product goes, edge-case-correct, matches existing patterns, reversible. Use the smallest diff only to choose between designs that are equally correct. Never pick a shortcut (`../../commander-system/system/25-NO-SHORTCUTS.md` §1).
 4. Write the pick in the Plan. Do not ask the user to choose.
 
 If information is missing and code cannot answer: assume the safest reversible default that still delivers the request, note the assumption in the Plan, and proceed.

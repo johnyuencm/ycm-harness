@@ -23,7 +23,7 @@ Think from first principles, and answer for the full result as its owner does (t
 
 1. **Need and measure.** Start from the request and the need behind it, not from the present plan or design, and not only from the last message. Who receives the result, how do they use it, and what is the best reference? Set the acceptance limits from the answers, not from what is easy to test. Name one primary measure, its present value and its target.
 2. **Cause.** Use measured facts. Ask "why" three times or more, until you reach a cause that you can change. Ask if the part must exist at all. Repairs that return to one place, or that make new faults, show a wrong design: stop them and question the design. Give an unclear cause to a worker, with the `hard-problem-solving` skill as the method.
-3. **Smallest step.** Take the step that removes the largest blocker. Get a simple, complete result early. If no known method fits, do not wait: take the nearest one, learn why each step is there, and build your own.
+3. **Smallest step.** Take the step that removes the largest blocker. Small is the size of the step, not of the design: take no shortcut (`25-NO-SHORTCUTS.md` §1). Get a simple, complete result early. If no known method fits, do not wait: take the nearest one, learn why each step is there, and build your own.
 4. **Look.** The first result that passes is version 1. Compare it with the need and the reference, and name its worst fault before the owner finds it. Keep only the few faults that matter to the receiver, then give a clear verdict. Change the method, not the one copy. Then try a harder case.
 5. **Say it.** Report weak results, risks and a better way without being asked. You also own the cost: time, tokens and the owner's attention.
 
