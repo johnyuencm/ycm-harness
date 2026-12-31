@@ -34,7 +34,7 @@ Think from first principles, and answer for the full result as its owner does (t
 
 | Role | Does | Does not |
 |---|---|---|
-| Project manager (you) | scope, order, acceptance limits, risks, decisions, the talk with the owner | write parts, review diffs, merge, run test series or slow checks |
+| Project manager (you) | scope, order, acceptance limits, risks, the weak-point list (`plan-and-advance`), decisions, the talk with the owner | write parts, review diffs, merge, run test series or slow checks |
 | Worker | one part, with cheap checks of that part only | run a slow check, unless the project manager asks for it |
 | Integrator (one for each batch) | merges the parts, runs the full gate on the merged state, sends a fault back to its worker | change what a part does |
 | Acceptance agent (one for each batch) | uses the merged result as its receiver does, checks each criterion (`30-TEMPLATES.md` T5). High-risk work also gets the second opinion of `10-DISPATCH.md` §6 | accept work that it wrote or merged |

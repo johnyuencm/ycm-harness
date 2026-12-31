@@ -431,6 +431,7 @@ test("production PostToolUse hook scripts fail open when bundled CLI dispatch br
     await fs.mkdir(dist, { recursive: true });
     await fs.copyFile(postToolUseScript, path.join(scripts, "post-tool-use-hook.mjs"));
     await fs.copyFile(stopScript, path.join(scripts, "stop-hook.mjs"));
+    await fs.copyFile(path.join(repoRoot, "plugin", "scripts", "weak-points.mjs"), path.join(scripts, "weak-points.mjs"));
     await fs.copyFile(path.join(repoRoot, "plugin", "scripts", "harness-cli-path.mjs"), path.join(scripts, "harness-cli-path.mjs"));
     await fs.writeFile(path.join(dist, "index.js"), 'process.stderr.write("RAW SECRET"); process.exit(7);', "utf8");
 
@@ -656,9 +657,12 @@ process.stdout.write(JSON.stringify({ decision: "block", reason: "Finish ticket 
     const claude = await runNotesCheck([userPrompt("look")], {}, env);
     assert.equal(claude.decision, "block");
     assert.equal(claude.reason, "Finish ticket T-1.");
+    // A continued stop never passes a CLI block on, also from an older CLI that still blocks.
+    assert.deepEqual(await runNotesCheck([userPrompt("look")], { stop_hook_active: true }, env), {});
 
-    const cursor = await runNotesCheck([cursorUser("look")], cursorStop({ loop_count: 2 }), env);
+    const cursor = await runNotesCheck([cursorUser("look")], cursorStop({ loop_count: 0 }), env);
     assert.deepEqual(cursor, { followup_message: "Finish ticket T-1." });
+    assert.deepEqual(await runNotesCheck([cursorUser("look")], cursorStop({ loop_count: 2 }), env), {});
     const forwarded = JSON.parse(await fs.readFile(seen, "utf8")) as Record<string, unknown>;
     assert.equal(forwarded.hook_event_name, "Stop");
     assert.equal(forwarded.session_id, "conversation");

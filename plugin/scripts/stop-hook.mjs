@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findHarnessCli } from "./harness-cli-path.mjs";
+import { checkWeakPoints } from "./weak-points.mjs";
 
 const input = (() => {
   try { return readFileSync(0, "utf8"); } catch { return ""; }
@@ -27,11 +28,25 @@ const antigravityNonNormalTermination =
   typeof payload?.terminationReason === "string" &&
   payload.terminationReason.length > 0 &&
   payload.terminationReason !== "NO_TOOL_CALL";
+// Cursor also sends `stop` when the user or an error ended the turn. A block would start the agent again.
+const aborted = antigravityNonNormalTermination ||
+  (isCursor && typeof payload.status === "string" && payload.status !== "completed");
 const continued = isCursor
-  ? Number(payload?.loop_count ?? 0) > 0
+  ? aborted || Number(payload?.loop_count ?? 0) > 0
   : isAntigravity
     ? payload?.continuationActive === true || antigravityNonNormalTermination
     : payload?.stop_hook_active === true;
+// Cursor and Antigravity have no systemMessage field; for them only stderr carries a notice.
+const hasSystemMessage = !isCursor && !isAntigravity;
+const transcriptPath = [payload?.transcript_path, payload?.transcriptPath].find((value) => typeof value === "string");
+// The CLI reads the state and answers at once. The limit only bounds a hung CLI. The Stop limit in hooks-claude.json
+// is 60 s, so the wrapper still has time to report a time-out. YCM_HARNESS_STOP_TIMEOUT_MS can only make it shorter.
+const DEFAULT_CLI_TIMEOUT_MS = 55_000;
+// spawnSync throws on a negative or fractional time-out, so take only a whole number in (0, default) (TL low-5).
+const envTimeoutMs = Math.trunc(Number(process.env.YCM_HARNESS_STOP_TIMEOUT_MS));
+const CLI_TIMEOUT_MS = envTimeoutMs > 0 && envTimeoutMs < DEFAULT_CLI_TIMEOUT_MS ? envTimeoutMs : DEFAULT_CLI_TIMEOUT_MS;
+const TIMEOUT_REASON = `ycm-harness: the Stop check did not finish in ${CLI_TIMEOUT_MS / 1000} s, so the high-assurance `
+  + "check of this stop did not run. Run `ycm-harness status` to see if the CLI works.";
 
 const WRITE_TOOLS = new Set([
   "Edit",
@@ -107,31 +122,49 @@ function isDurable({ name, text, codex }) {
   return codex === true && (DURABLE_SHELL.test(text) || /\*\*\* (Begin Patch|Add File|Update File|Delete File)/.test(text));
 }
 
+/** The size of the transcript now. Null: this stop cannot know it. */
+function transcriptSize() {
+  if (transcriptPath === undefined) return null;
+  try { return statSync(transcriptPath).size; } catch (error) {
+    process.stderr.write(`Cannot read the transcript: ${error.message}\n`);
+    return null;
+  }
+}
+
 /**
- * Ask once per turn for a notes check when the turn made durable changes (file
- * writes, git or tracker writes). Fails open: no transcript, an unreadable one,
- * or YCM_NOTES_CHECK=off means no check. A continued turn (Claude/Codex
- * stop_hook_active, Cursor loop_count > 0) is never asked again, so it never loops.
+ * The tool calls of this turn, or each call after `position`: a size that the transcript had before. Undefined: nobody can know them.
+ * A transcript only grows. So a position after its end is of another file, and each call in this file is newer.
+ */
+function toolCalls(position) {
+  if (transcriptPath === undefined || position === null) return undefined;
+  let lines;
+  try {
+    const bytes = readFileSync(transcriptPath);
+    lines = bytes.subarray(position > bytes.length ? 0 : position).toString("utf8").split("\n");
+  } catch (error) {
+    process.stderr.write(`Cannot read the transcript: ${error.message}\n`);
+    return undefined;
+  }
+  let calls = [];
+  const errors = [];
+  for (const line of lines.filter((text) => text.trim())) {
+    let entry;
+    try { entry = JSON.parse(line); } catch (error) { errors.push(error.message); continue; }
+    const { turnStart, calls: more } = readEntry(entry);
+    if (turnStart && position === undefined) calls = [];
+    calls.push(...more);
+  }
+  if (errors.length) process.stderr.write(`Cannot read ${errors.length} lines of the transcript: ${errors[0]}\n`);
+  return calls;
+}
+
+/**
+ * Ask for a notes check when the work before this stop made durable changes (file writes, git or tracker writes).
+ * Fails open: no transcript, an unreadable one, or YCM_NOTES_CHECK=off means no check. Only a `first` stop gets it.
  */
 function notesCheck() {
-  if (/^(off|0|false)$/i.test(process.env.YCM_NOTES_CHECK ?? "")) return false;
-  const transcriptPath = typeof payload?.transcript_path === "string"
-    ? payload.transcript_path
-    : typeof payload?.transcriptPath === "string"
-      ? payload.transcriptPath
-      : undefined;
-  if (continued || typeof transcriptPath !== "string") return false;
-  let lines;
-  try { lines = readFileSync(transcriptPath, "utf8").split("\n"); } catch { return false; }
-  let changed = false;
-  for (const line of lines) {
-    let entry;
-    try { entry = JSON.parse(line); } catch { continue; }
-    const { turnStart, calls } = readEntry(entry);
-    if (turnStart) changed = false;
-    if (calls.some(isDurable)) changed = true;
-  }
-  return changed;
+  if (/^(off|0|false)$/i.test(process.env.YCM_NOTES_CHECK ?? "") || !first) return false;
+  return (continued ? work : toolCalls())?.some(isDurable) === true;
 }
 
 function workspaceCwd() {
@@ -151,7 +184,7 @@ function cliInput() {
       session_id: String(payload.conversation_id ?? payload.generation_id ?? "cursor"),
       cwd: String(payload.workspace_roots?.[0] ?? process.cwd()),
       hook_event_name: "Stop",
-      stop_hook_active: continued,
+      stop_hook_active: !first,
       last_assistant_message: "",
       ...(typeof payload.transcript_path === "string" ? { transcript_path: payload.transcript_path } : {}),
     });
@@ -161,12 +194,12 @@ function cliInput() {
       session_id: String(payload.conversationId ?? "antigravity"),
       cwd: workspaceCwd(),
       hook_event_name: "Stop",
-      stop_hook_active: continued,
+      stop_hook_active: !first,
       last_assistant_message: "",
       ...(typeof payload.transcriptPath === "string" ? { transcript_path: payload.transcriptPath } : {}),
     });
   }
-  return input;
+  return continued && first ? JSON.stringify({ ...payload, stop_hook_active: false }) : input;
 }
 
 function runCli() {
@@ -177,13 +210,19 @@ function runCli() {
     encoding: "utf8",
     input: cliInput(),
     shell: false,
+    timeout: CLI_TIMEOUT_MS,
     windowsHide: true,
   });
+  if (result.error?.code === "ETIMEDOUT") return { timedOut: true };
   if (result.error || result.status !== 0 || !result.stdout) return undefined;
   try { return JSON.parse(result.stdout); } catch { return undefined; }
 }
 
-function emit(reason) {
+// The CLI warns, with a systemMessage and no decision, when a live goal names a removed tracker and no goal asks for
+// enforcement. It never blocks. Claude Code and Codex show the message; Cursor and Antigravity have no such field, so only stderr has it.
+const warning = (answer) => (typeof answer?.systemMessage === "string" && answer.decision === undefined ? answer.systemMessage : undefined);
+
+function emit(reason, notice) {
   const output = reason === undefined
     ? {}
     : isCursor
@@ -191,19 +230,42 @@ function emit(reason) {
       : isAntigravity
         ? { decision: "continue", reason }
         : { decision: "block", reason };
+  if (notice !== undefined) {
+    process.stderr.write(`${notice}\n`);
+    if (hasSystemMessage) output.systemMessage = notice;
+  }
   process.stdout.write(`${JSON.stringify(output)}\n`);
   process.exit(0);
 }
 
-// A harness block (unverified high-assurance work) wins over the notes check.
+/** The texts that are there, as one text. */
+const join = (...texts) => texts.filter(Boolean).join("\n\n") || undefined;
+
+// A harness block (unverified high-assurance work) wins over the notes check. The CLI still runs on a
+// continued stop, but its block is not passed on, also from an older CLI.
+// The weak points go into the same block as the other checks, and they have their own rule for a continued stop.
+const sessionId = isCursor ? payload.conversation_id : isAntigravity ? payload.conversationId : payload?.session_id;
+const weak = sessionId ? checkWeakPoints(sessionId, { continued, aborted, position: transcriptSize }) : {};
+// The time-out, the CLI block and the notes check come at the first stop of a turn. A weak-point block asks for work in the
+// same turn, so the stop after that work is a first stop too. No work: the agent waits, and the stop is free. After a block of
+// these checks alone, the next stop is not a first stop. So the chain ends when the agent makes no new open row.
+const afterWeakBlock = continued && !aborted && weak.blockedAt !== undefined;
+const work = afterWeakBlock ? toolCalls(weak.blockedAt) : [];
+const first = !continued || work?.length !== 0;
 const cli = runCli();
-if (cli?.decision === "block") {
-  if (!isCursor && !isAntigravity) {
-    process.stdout.write(`${JSON.stringify(cli)}\n`);
+if (cli?.timedOut) {
+  // The check did not run: block once; a continued stop only warns.
+  if (!first) emit(weak.reason, join(TIMEOUT_REASON, weak.notice));
+  process.stderr.write(`${TIMEOUT_REASON}\n`);
+  emit(join(TIMEOUT_REASON, weak.reason), weak.notice);
+}
+if (cli?.decision === "block" && first) {
+  if (hasSystemMessage) {
+    process.stdout.write(`${JSON.stringify({ ...cli, reason: join(cli.reason, weak.reason) })}\n`);
     process.exit(0);
   }
-  emit(String(cli.reason ?? cli.systemMessage ?? ""));
+  emit(join(String(cli.reason ?? cli.systemMessage ?? ""), weak.reason) ?? "");
 }
 // Without the tracker/CLI, do not make an optional hook a universal blocker;
 // the live CLI applies high-assurance enforcement when available.
-emit(notesCheck() ? NOTES_REASON : undefined);
+emit(join(weak.reason, notesCheck() ? NOTES_REASON : undefined), join(warning(cli), weak.notice));

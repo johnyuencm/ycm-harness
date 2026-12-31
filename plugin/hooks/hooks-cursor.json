@@ -3,12 +3,17 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "node ../scripts/session-start-hook.mjs"
+        "command": "node ./scripts/session-start-hook.mjs"
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/weak-points.mjs\" --skill-start"
       }
     ],
     "stop": [
       {
-        "command": "node ../scripts/stop-hook.mjs"
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/stop-hook.mjs\""
       }
     ]
   }

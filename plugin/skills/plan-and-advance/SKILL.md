@@ -25,7 +25,7 @@ A Plan block with only Goal/Approach is **invalid**. You have not followed this 
 - **Do not interview the user.** No AskQuestion, no clarifying Q&A, no "which do you prefer?", no "should I proceed?".
 - **Grill yourself.** For each decision fork: list 2–3 options, pick the single best default, record it in the Plan, continue.
 - **Prefer codebase evidence** over questions. Read code, configs, tests, and docs to resolve ambiguity.
-- **Run to completion.** Emit complete Plan → hand off to `/ycm-harness-work-lite` → report. Do not pause for approval after the Plan.
+- **Run to completion.** Emit complete Plan → make the weak-point list → hand off to `/ycm-harness-work-lite` → report. Do not pause for approval after the Plan.
 - **Only interrupt** for irreversible external ops the user did not authorize in this chat (force-push, hard reset, prod delete, secrets exfiltration, user-wiki `--confirm`). Everything else: decide and ship.
 
 ## Hard gate (all steps required — skip none)
@@ -36,7 +36,8 @@ Before any implementation edit, shell mutation, or commit, complete **every** st
 2. Run the **Self-grill protocol** on every meaningful fork (options → pick → reason).
 3. Run the **Edge-case pass** (category table); resolve each applicable row yourself.
 4. Emit a **complete Plan** block (template below). Incomplete = stop; do not implement.
-5. Immediately hand off to **`/ycm-harness-work-lite`** to implement — no waiting for a reply.
+5. Make the **weak-point list** (section below), commit it and link it. Done when the link command prints the status of the list.
+6. Immediately hand off to **`/ycm-harness-work-lite`** to implement — no waiting for a reply.
 
 **Plan completeness check (must pass before step 5):**
 
@@ -93,6 +94,47 @@ Probe categories that apply; resolve each in the Plan (do not ask the user):
 
 List only non-obvious ones. Skip the trivial. **Do not leave the Edge cases line blank** — if truly none apply, write `none material` and one sentence why.
 
+## Weak-point list (mandatory)
+
+One committed Markdown file holds each weak point, blocker and thing to fix. The Stop hook reads it at each stop. It blocks the stop while a row is open, so a known fault is never silent.
+
+1. **Write it** after the Plan: one new file for each work, `docs/reviews/weak-points-<slug>.md` (or `artifacts/reviews/`, if the project uses that folder). A change there is permitted while a review of `/ycm-harness-work-lite` runs.
+2. **Fill it** with each fault that the request names, each edge case that the Plan does not solve, and each blocker. One row is enough for small work. Put no other table in this file, because the hook reads each table as weak points.
+3. **Commit it, then link it** to this session: `node "<this skill dir>/../../scripts/weak-points.mjs" <list.md>`. The command prints what the Stop hook finds. Run it again in a new session, in a fork and after `/clear`.
+4. **Edit only the linked copy.** Each worktree has its own copy of the list, and the hook reads the state of a row only in the linked one. When the work moves to another worktree, link the copy there. The link then moves to that copy.
+
+```markdown
+# Weak points: <work>
+
+| Id | State | What the receiver meets | Details |
+|---|---|---|---|
+| W1 | open | The page stays empty after a save. | |
+| W2 | in work | A double click sends the form two times. | Who: the form worker. Back: its final report. |
+| W3 | later | The export has no title row. | Reason: it needs the new file format. Issue: https://github.com/<owner>/<repo>/issues/12. Back: when that issue closes. |
+| W4 | fixed | The back button leaves the app. | Proof: commit abc1234 and a picture of the page. |
+
+Closed:
+```
+
+| State | Use it when | Parts in the last column |
+| ----- | ----------- | ------------------------ |
+| `open` | You can fix it: fix it now, in this turn | none |
+| `in work` | A worker, a background run or a person does it already | `Who:` its name, not yours. `Back:` the event that brings you back, for example its report |
+| `later` | It waits for a dependency or an owner decision, or it has a lower priority | `Reason:` which of them. `Issue:` a URL. `Back:` when it comes back |
+| `fixed` | The receiver does not meet it now | `Proof:` a check, a commit or a picture |
+
+A row with a missing part counts as open. A row in work that names only you counts as open too, because your work ends at the stop. While you work:
+
+- Add a row as soon as you, a worker, a reviewer or the user finds a fault. Write what the receiver meets, in plain words.
+- Only you, the project manager, edit the list. Workers and reviewers report their rows to you.
+- Give each row its true state before you stop or wait. A fault that you can fix now is `open`, not `in work` or `later`.
+- Keep each row and its id. A deleted row counts as open.
+- Commit each change.
+
+**Close it** when the work is complete and each row is `fixed` or `later`: write the date after `Closed:` and commit. Then the hook is silent. Name each `later` row in your report.
+
+If the command fails, or the host has no Stop hook, tell the user, and read the list yourself before each stop.
+
 ## Improvement classes
 
 | Class                       | Examples                                                                       | Action                                                                                                                                                                                           |
@@ -117,7 +159,7 @@ After a **complete** Plan block (same turn):
 
 1. Invoke **`/ycm-harness-work-lite`** to implement the advanced plan. Do not freestyle product implementation under this skill alone — lite owns implement → verify → independent review → ship (no harness state machine).
 2. Under lite, verify with that skill’s decisive bar (not a weaker proxy).
-3. Report what you advanced and which decisions you self-picked (1–3 bullets).
+3. Report what you advanced and which decisions you self-picked (1–3 bullets), and each `later` row of the weak-point list.
 
 ## Related skills (pick one)
 
@@ -138,6 +180,7 @@ After a **complete** Plan block (same turn):
 - Handing off to full `/ycm-harness-work` from this skill (lite is mandatory here).
 - Interviewing, clarifying questions, or AskQuestion under this skill.
 - Coding in the first tool call with no Plan block.
+- A known fault that stands only in chat, in a report or in a "leftovers" line, and not in the weak-point list.
 - Asking "should I also think about edge cases?" or "which option?" — decide yourself.
 - Stopping after the Plan for approval.
 - Expanding into a rewrite when a small fix was requested.

@@ -6,8 +6,8 @@
 // Keep it short: it costs tokens on every turn.
 
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { isMainModule } from "./harness-cli-path.mjs";
+import { onSkillStart } from "./weak-points.mjs";
 
 export const STE_REMINDER =
   "ASD-STE100 ACTIVE (about 80% strict). Apply to this reply, every reply: " +
@@ -39,9 +39,7 @@ function isAntigravityPreInvocation(payload) {
   );
 }
 
-const isDirectRun =
-  typeof process.argv[1] === "string" &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isDirectRun = isMainModule(import.meta.url);
 
 if (isDirectRun) {
   const payload = parseStdin();
@@ -57,5 +55,11 @@ if (isDirectRun) {
     }
   } else {
     process.stdout.write(STE_REMINDER + "\n");
+    // This prompt can start plan-and-advance. The agent reads this output, so the cause of a failure goes there too.
+    try {
+      onSkillStart(payload ?? {});
+    } catch (error) {
+      process.stdout.write(`The Stop hook cannot ask for a weak-point list in this session: ${error.message}\n`);
+    }
   }
 }

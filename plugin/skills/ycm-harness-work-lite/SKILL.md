@@ -113,7 +113,8 @@ round:
   SHA for the whole panel. Give it to each seat: the seat needs it for its
   throwaway worktree. Make no commit and no edit of your own until the panel
   ends. The check cannot tell you from a seat: your commit or edit fails the
-  round too.
+  round too. Only a change of the weak-point list in `docs/reviews/` or
+  `artifacts/reviews/` is permitted: that is a review path.
 - **Run it.** After the seats of a round return (each phase-1 round, and phase
   2), run
   `node <this skill dir>/review-commit-check.mjs --base <reviewed head SHA>`.
@@ -178,7 +179,7 @@ Minimum page content:
 - **Verify** — command(s) run + pass/fail
 - **Review** — PASS/FAIL; actionable findings fixed or explicitly deferred
 - **Architecture** — implemented candidates + Top recommendation from step 6; name skipped leftovers
-- **Leftovers** — blockers, follow-ups, or “none”
+- **Leftovers** — blockers, follow-ups, or “none”. With a weak-point list, these are its `later` rows
 
 **Harness project** (`.ycm-harness/wiki/`):
 
@@ -204,6 +205,7 @@ Claim done only when **all** hold:
 - [ ] Real verify command(s) passed (evidence: command + exit)
 - [ ] Fresh review panel returned PASS (or only deferred low noise explicitly named)
 - [ ] `review-commit-check.mjs` exited 0 after the final panel run
+- [ ] Weak-point list, when `plan-and-advance` made one: each fault that this run found is a row, each row is `fixed` or `later` with its parts, and the list is closed
 - [ ] Git working tree clean; commits pushed when the environment expects push
 - [ ] **`finish-architecture.md`** ran: HTML report path noted; **every** spec-backed candidate implemented (or named leftover); review recommendations under Leftovers; re-verify passed; Top recommendation in user report
 - [ ] **`$llm-wiki` run record** upserted (page id + log entry); path noted in user report
