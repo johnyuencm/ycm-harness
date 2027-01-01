@@ -1109,3 +1109,14 @@ worldTest("the command and the example list of the plan-and-advance skill work w
   await world.write("list.md", example.replace("| open |", "| fixed |").replace("| in work |", "| fixed |").replace("| |\n", "| Proof: commit abc1234. |\n").replace("Who:", "Proof:").replace("Closed:", "Closed: 2026-12-31"));
   assert.deepEqual(world.stop(), {}, "and its close line works");
 });
+
+worldTest("a line that the hook cannot read does not block a continued stop again when it only moves to another line", async (world) => {
+  const write = (...above: string[]) => world.write("list.md", table(fixed("W1")) + ["", ...above, "a | b", ""].join("\n"));
+  world.link([await write()]);
+  assert.equal(world.stop().decision, "block");
+
+  await write("A note.", "");
+  assert.deepEqual(world.stop(CONTINUED).decision, undefined, "the same line, two lines lower");
+  await write("c | d");
+  assert.equal(world.stop(CONTINUED).decision, "block", "a new line that the hook cannot read");
+});

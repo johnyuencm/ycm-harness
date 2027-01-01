@@ -253,7 +253,8 @@ function listState({ list, rows: known, closed: wasClosed }) {
   return {
     known: textsOf(rows),
     count: problems.length,
-    key: problems.map((row) => `${row.id}: ${row.fault}`).sort().join("\n"),
+    // The id of a stray line is its line number, which an edit above it changes. Its text names it.
+    key: problems.map((row) => `${row.stray ? row.meets : row.id}: ${row.fault}`).sort().join("\n"),
     text: problems.length ? [list, ...problems.map((row) => `- ${row.id} (${row.fault}): ${row.meets}`), ...hint].join("\n") : undefined,
     status: statusOf(rows, closed, list),
   };
